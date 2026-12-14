@@ -76,7 +76,7 @@ const ArticlesPage: NextPage<ArticlesPageProps> = ({ feedItems }) => (
         }}
     >
         <Section rule={false}>
-            <SectionHeader as="h1" title="Writing" caption="Essays and articles" />
+            <SectionHeader as="h1" title="Writing" />
             <ul className="m-0 grid list-none grid-cols-1 gap-6 p-0 md:grid-cols-2 lg:grid-cols-3">
                 {feedItems.map((item, idx) => (
                     <li key={item.slug ?? item.link ?? idx}>

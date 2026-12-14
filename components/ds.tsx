@@ -21,7 +21,7 @@ export const Section: React.FC<{
     </section>
 );
 
-/** fw-section-head: a Jersey 10 title and a sentence-case muted caption. */
+/** fw-section-head: a Jersey 10 title. Florian prefers no captions under page titles. */
 export const SectionHeader: React.FC<{
     title: string;
     caption?: string;

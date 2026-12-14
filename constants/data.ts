@@ -230,11 +230,11 @@ const userData: UserData = {
         github: "https://github.com/florian-wahl",
     },
     rainbowContent: [
+        "Thought Leader.",
         "Product Manager.",
-        "Photographer.",
-        "Engineer.",
         "Strategist.",
-        "Thought Leader."
+        "Engineer.",
+        "Photographer."
     ]
 };
 

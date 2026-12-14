@@ -65,7 +65,7 @@ const ThoughtLeadership: React.FC<ThoughtLeadershipProps> = ({ limit, hostedPost
 
     return (
         <Section band labelledBy="writing-heading">
-            <SectionHeader id="writing-heading" title="Writing & speaking" caption="Talks and articles" />
+            <SectionHeader id="writing-heading" title="Writing & speaking" />
             <ul className="m-0 grid list-none grid-cols-1 gap-6 p-0 md:grid-cols-2 lg:grid-cols-3">
                 {shown.map((item) => (
                     <li key={`${item.type}-${item.title}`}>

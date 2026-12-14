@@ -5,20 +5,12 @@ import SocialLinks from "./SocialLinks";
 import { event } from "../utils/analytics";
 import { Section, SectionHeader } from "./ds";
 
-/** Contact: the window speaks, the actions sit beside it. */
+/** Contact: the ways to reach me on the left, the window on the right. */
 const Contact: React.FC = () => (
     <Section rule={false} labelledBy="contact-heading">
-        <SectionHeader id="contact-heading" as="h1" title="Contact" caption="Start a conversation" />
+        <SectionHeader id="contact-heading" as="h1" title="Contact" />
 
         <div className="grid grid-cols-1 gap-10 lg:grid-cols-2">
-            <div className="fw-window flex flex-col gap-3 self-start">
-                <span className="fw-window__speaker">{userData.name.split(" ")[0]}</span>
-                <p className="fw-window__text">
-                    Ready to collaborate? Send me a message and I&apos;ll get back to you.{" "}
-                    <span className="fw-window__next" aria-hidden="true">▼</span>
-                </p>
-            </div>
-
             <div className="flex flex-col gap-8">
                 <div className="flex flex-col gap-3">
                     <span className="fw-label">Direct</span>
@@ -61,6 +53,12 @@ const Contact: React.FC = () => (
                         Photography
                     </a>
                 </div>
+            </div>
+            <div className="fw-window flex flex-col gap-3 self-start">
+                <p className="fw-window__text">
+                    Ready to collaborate? Send me a message and I&apos;ll get back to you.{" "}
+                    <span className="fw-window__next" aria-hidden="true">▼</span>
+                </p>
             </div>
         </div>
     </Section>

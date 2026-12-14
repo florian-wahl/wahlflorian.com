@@ -70,7 +70,7 @@ const Advisory: NextPage = () => (
         }}
     >
         <Section rule={false}>
-            <SectionHeader as="h1" title="Advisory" caption="Working together" />
+            <SectionHeader as="h1" title="Advisory" />
             <div className="fw-body-lg flex max-w-[68ch] flex-col gap-5">
                 <p className="m-0">
                     I spent over four years at Akoya, where I owned product strategy and

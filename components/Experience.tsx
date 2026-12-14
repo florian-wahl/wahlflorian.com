@@ -20,7 +20,7 @@ const Experience: React.FC<ExperienceProps> = ({ as = "h2", variant = "full" }) 
 
     return (
         <Section labelledBy="experience-heading">
-            <SectionHeader id="experience-heading" as={as} title="Experience" caption="Career timeline" />
+            <SectionHeader id="experience-heading" as={as} title="Experience" />
             <ol className="m-0 list-none p-0">
                 {userData.experience.map((exp) => (
                     <li key={`${exp.company}-${exp.title}-${exp.startDate}`} className="fw-timeline-row">

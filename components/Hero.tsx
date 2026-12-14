@@ -1,198 +1,102 @@
-import React, { useState, useEffect, useRef } from "react";
-import OptimizedImage from "./OptimizedImage";
-import userData from "../constants/data";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
+import userData from "../constants/data";
 import { event } from "../utils/analytics";
-import { LocationIcon } from "./PixelIcons";
 
+/**
+ * Home hero: designation label, the fw-hero name (typed in, with the blinking
+ * `_` cursor), identity tags, the two actions, and a dialogue window with the
+ * headshot portrait as the aside.
+ */
 const Hero: React.FC = () => {
-    const [show, setShow] = useState(false);
     const [firstName, lastName] = userData.name.toUpperCase().split(" ");
     const fullName = `${firstName} ${lastName}`;
-    const [displayedName, setDisplayedName] = useState("");
-    const [showTaglines, setShowTaglines] = useState(false);
-    const taglinesTimeoutRef = useRef<number | null>(null);
+    const [typed, setTyped] = useState(fullName);
 
     useEffect(() => {
-        const timer = setTimeout(() => {
-            setShow(true);
-        }, 200);
-        return () => clearTimeout(timer);
-    }, []);
-
-    // Typing effect for name
-    useEffect(() => {
-        if (!show) return;
-
-        setDisplayedName("");
-
-        let currentIndex = 0;
-        const typingInterval = setInterval(() => {
-            if (currentIndex < fullName.length) {
-                setDisplayedName(fullName.slice(0, currentIndex + 1));
-                currentIndex++;
-            } else {
-                clearInterval(typingInterval);
-                taglinesTimeoutRef.current = window.setTimeout(() => {
-                    setShowTaglines(true);
-                }, 400);
-            }
+        if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+        let i = 0;
+        setTyped("");
+        const id = window.setInterval(() => {
+            i += 1;
+            setTyped(fullName.slice(0, i));
+            if (i >= fullName.length) window.clearInterval(id);
         }, 80);
+        return () => window.clearInterval(id);
+    }, [fullName]);
 
-        return () => {
-            clearInterval(typingInterval);
-            if (taglinesTimeoutRef.current !== null) {
-                clearTimeout(taglinesTimeoutRef.current);
-                taglinesTimeoutRef.current = null;
-            }
-        };
-    }, [show, fullName]);
+    const typedFirst = typed.slice(0, firstName.length);
+    const typedLast = typed.length > firstName.length ? typed.slice(firstName.length + 1) : "";
+    const typing = typed.length < fullName.length;
+    const cursor = <span className="fw-cursor" aria-hidden="true">_</span>;
 
-    // Split displayed name across the two lines
-    const displayedFirst = displayedName.slice(0, firstName.length);
-    const displayedLast = displayedName.length > firstName.length
-        ? displayedName.slice(firstName.length + 1) // +1 to skip the space
-        : "";
-    const cursorOnFirst = displayedName.length <= firstName.length && displayedName.length < fullName.length;
-    const cursorOnLast = displayedName.length > firstName.length && displayedName.length < fullName.length;
+    // Ghost text reserves each line's final width so typing causes no layout shift.
+    const line = (ghost: string, shown: string, withCursor: boolean) => (
+        <span className="relative block">
+            <span className="invisible" aria-hidden="true">{ghost}</span>
+            <span className="absolute inset-0" aria-hidden="true">
+                {shown}
+                {withCursor && cursor}
+            </span>
+        </span>
+    );
 
     return (
-        <div className="bg-white dark:bg-[#0a0a0a] min-h-screen flex flex-col justify-center items-center px-4 py-20 relative overflow-hidden transition-colors duration-300">
-            {/* Pixel background pattern */}
-            <div className="absolute inset-0 opacity-10 dark:opacity-10" style={{
-                backgroundImage: 'repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,0,0,0.05) 2px, rgba(0,0,0,0.05) 4px)',
-            }}></div>
-            <div className="absolute inset-0 opacity-10 hidden dark:block" style={{
-                backgroundImage: 'repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(255,255,255,0.03) 2px, rgba(255,255,255,0.03) 4px)',
-            }}></div>
+        <section>
+            <div className="mx-auto flex max-w-page flex-col gap-10 px-4 pb-14 pt-16 md:px-10">
+                <div className="flex flex-col gap-10 lg:flex-row lg:items-center lg:justify-between">
+                    <div className="flex flex-col gap-7">
+                        <span className="fw-label">{userData.designation}</span>
 
-            <div className="max-w-6xl mx-auto w-full relative z-10 flex flex-col gap-12">
-                {/* Section 1: Two columns — name/tags/CTAs | headshot */}
-                <div className="flex flex-col md:flex-row justify-between items-center gap-12">
-                    {/* Left: name, designation, tags, buttons */}
-                    <div className="w-full md:w-1/2 text-center md:text-left">
-                        <div className="mb-6">
-                            <span className="inline-block px-4 py-2 bg-accent-400 text-black font-bold font-mono text-md pixel-border">
-                                {userData.designation.toUpperCase()}
-                            </span>
-                        </div>
+                        <h1 className="m-0 font-display text-[72px] font-normal leading-[0.82] tracking-[1px] sm:text-[112px] xl:text-[150px]">
+                            <span className="sr-only">{userData.name}</span>
+                            {line(firstName, typedFirst, typing && typed.length <= firstName.length)}
+                            {line(lastName, typedLast, typed.length > firstName.length || !typing)}
+                        </h1>
 
-                        {/* Name — fixed sizes per breakpoint.
-                            Mobile (full-width col): text-5xl → sm: text-7xl
-                            Desktop (half-width col): md: text-6xl → lg: text-7xl → xl: text-8xl */}
-                        <div className="mb-6 py-4 md:pr-5">
-                            <h1 className="font-bold text-black dark:text-white pixel-text leading-none text-5xl sm:text-7xl md:text-6xl lg:text-7xl xl:text-8xl">
-                                <span className="block relative">
-                                    <span className="invisible" aria-hidden="true">{firstName}</span>
-                                    <span className="absolute inset-0">
-                                        {displayedFirst}
-                                        {cursorOnFirst && <span className="animate-pulse">|</span>}
-                                    </span>
-                                </span>
-                                <span className="block relative">
-                                    <span className="invisible" aria-hidden="true">{lastName}</span>
-                                    <span className="absolute inset-0">
-                                        {displayedLast}
-                                        {cursorOnLast && <span className="animate-pulse">|</span>}
-                                    </span>
-                                </span>
-                            </h1>
-                        </div>
-
-                        <div className="flex flex-wrap gap-2 mb-8 justify-center md:justify-start">
-                            {userData.rainbowContent.map((content, index) => (
-                                <div
-                                    key={index}
-                                    className="flex-shrink-0 tagline-badge"
-                                    style={{
-                                        animation: showTaglines ? `fadeInUp 0.5s ease ${index * 0.15}s both, pulse 2s ease-in-out ${1 + index * 0.3}s infinite` : 'none',
-                                        opacity: showTaglines ? 1 : 0
-                                    }}
-                                >
-                                    <span className="inline-block px-3 py-2 sm:px-4 bg-gray-100 dark:bg-gray-900 border-2 border-black dark:border-white text-black dark:text-white font-mono text-xs sm:text-sm md:text-lg pixel-border whitespace-nowrap hover:scale-105 transition-transform duration-200">
-                                        {content.toUpperCase()}
-                                    </span>
-                                </div>
+                        <ul className="m-0 flex list-none flex-wrap gap-2 p-0">
+                            {userData.rainbowContent.map((tag) => (
+                                <li key={tag} className="fw-tag">{tag}</li>
                             ))}
-                        </div>
-                        <div className="flex flex-wrap gap-4 justify-center md:justify-start">
+                        </ul>
+
+                        <div className="flex flex-wrap gap-4">
                             <Link
                                 href="/advisory"
-                                className="px-6 py-3 bg-accent-400 text-black font-bold font-mono hover:bg-accent-300 transition-colors pixel-button whitespace-nowrap"
+                                className="fw-btn"
                                 onClick={() => event("cta_click", { label: "home_advisory" })}
                             >
-                                START A CONVERSATION →
+                                ▶ Start a conversation
                             </Link>
                             <Link
                                 href="/experience"
-                                className="px-6 py-3 bg-white text-black font-bold font-mono hover:bg-gray-200 transition-colors pixel-button whitespace-nowrap"
+                                className="fw-btn fw-btn--secondary"
                                 onClick={() => event("cta_click", { label: "view_experience" })}
                             >
-                                VIEW EXPERIENCE →
+                                View experience →
                             </Link>
                         </div>
                     </div>
 
-                    {/* Right: headshot + location */}
-                    <div className="w-full md:w-1/2 flex justify-center">
-                        <div className="relative w-full max-w-xs md:max-w-sm">
-                            <div className="pixel-border bg-gray-100 dark:bg-gray-900 p-4">
-                                <OptimizedImage
-                                    src={userData.avatarUrl}
-                                    alt={`${userData.name}, ${userData.designation}`}
-                                    width={400}
-                                    height={400}
-                                    className="w-full h-auto pixel-image"
-                                    priority
-                                    style={{
-                                        maxWidth: '100%',
-                                        height: 'auto',
-                                        objectFit: 'cover',
-                                    }}
-                                />
-                            </div>
-                            <div className="mt-4 flex items-center justify-center gap-2">
-                                <LocationIcon size={14} className="text-accent-500 dark:text-accent-400" />
-                                <p className="font-mono text-sm text-black dark:text-white">{userData.address.toUpperCase()}</p>
-                            </div>
-                        </div>
+                    <div className="fw-window flex w-full max-w-[300px] flex-none flex-col items-center gap-4 self-start lg:w-[calc(25%+46px)] lg:max-w-none lg:self-center">
+                        <img
+                            src={userData.avatarUrl}
+                            alt={`${userData.name}, ${userData.designation}`}
+                            width={400}
+                            height={400}
+                            fetchPriority="high"
+                            className="aspect-square h-auto w-full border-2 border-window-ink object-cover"
+                        />
+                        <p className="fw-window__text whitespace-nowrap">
+                            {userData.address}{" "}
+                            <span className="fw-window__next" aria-hidden="true">▼</span>
+                        </p>
                     </div>
                 </div>
 
-                {/* Section 2: Full-width bio */}
-                <div className="w-full">
-                    <p className="text-base md:text-lg font-mono text-gray-600 dark:text-gray-400">
-                        {userData.bio}
-                    </p>
-                </div>
+                <p className="fw-body-lg m-0 max-w-[68ch]">{userData.bio}</p>
             </div>
-
-            <style jsx>{`
-                @keyframes fadeInUp {
-                    from {
-                        opacity: 0;
-                        transform: translateY(20px);
-                    }
-                    to {
-                        opacity: 1;
-                        transform: translateY(0);
-                    }
-                }
-
-                @keyframes pulse {
-                    0%, 100% {
-                        transform: scale(1);
-                    }
-                    50% {
-                        transform: scale(1.02);
-                    }
-                }
-
-                .tagline-badge:hover {
-                    animation: fadeInUp 0.5s ease both, pulse 1s ease-in-out infinite !important;
-                }
-            `}</style>
-        </div>
+        </section>
     );
 };
 

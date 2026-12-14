@@ -1,24 +1,12 @@
-import React, { useState, useEffect } from "react";
+import React, { useEffect } from "react";
 import Link from "next/link";
 import ContainerBlock from "../components/ContainerBlock";
 import { event } from "../utils/analytics";
 
+/** EmptyState: sleepy Bit, a ruby label, GAME OVER, one sentence, one way out. */
 const NotFound: React.FC = () => {
-    const [blink, setBlink] = useState(true);
-    const [showContent, setShowContent] = useState(false);
-
     useEffect(() => {
-        const timer = setTimeout(() => setShowContent(true), 100);
-        return () => clearTimeout(timer);
-    }, []);
-
-    useEffect(() => {
-        event("page_404", { path: typeof window !== "undefined" ? window.location.pathname : "" });
-    }, []);
-
-    useEffect(() => {
-        const interval = setInterval(() => setBlink((b) => !b), 530);
-        return () => clearInterval(interval);
+        event("page_404", { path: window.location.pathname });
     }, []);
 
     return (
@@ -29,75 +17,29 @@ const NotFound: React.FC = () => {
                 type: "website",
             }}
         >
-            <div className="bg-white dark:bg-[#0a0a0a] min-h-[calc(100vh-140px)] flex flex-col justify-center items-center px-4 py-20 relative overflow-hidden transition-colors duration-300">
-                {/* Pixel background pattern */}
-                <div
-                    className="absolute inset-0 opacity-5 dark:opacity-10"
-                    style={{
-                        backgroundImage:
-                            "repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,0,0,0.08) 2px, rgba(0,0,0,0.08) 4px)",
-                    }}
+            <section className="mx-auto flex max-w-page flex-wrap items-center gap-8 px-4 py-20 md:px-10 md:py-28">
+                <img
+                    className="fw-mascot"
+                    src="/mascot/bit-sleepy.svg"
+                    width={192}
+                    height={168}
+                    alt="Bit the bulldog, asleep"
                 />
-
-                <div
-                    className="relative z-10 max-w-xl w-full text-center"
-                    style={{
-                        animation: showContent ? "fadeInUp 0.4s ease both" : "none",
-                        opacity: showContent ? 1 : 0,
-                    }}
-                >
-                    <div className="pixel-card relative mb-10 overflow-hidden text-left">
-                        <div className="p-8 md:p-12">
-                            <span className="inline-block mb-6 px-4 py-2 bg-accent-400 text-black font-bold font-mono pixel-border">
-                                ERROR 404
-                            </span>
-                            <h1 className="text-3xl md:text-5xl font-bold text-black dark:text-white pixel-text leading-tight mb-6">
-                                THIS PAGE DOESN&apos;T EXIST.
-                            </h1>
-                            <p className="font-mono text-sm md:text-base text-gray-600 dark:text-gray-400 leading-relaxed">
-                                The link may be out of date, or the page may have moved.
-                                <span
-                                    className="ml-1 text-black dark:text-white transition-opacity duration-100"
-                                    style={{ opacity: blink ? 1 : 0 }}
-                                    aria-hidden="true"
-                                >
-                                    ▮
-                                </span>
-                            </p>
-                        </div>
-                    </div>
-
-                    <div className="flex flex-col sm:flex-row gap-4 justify-center">
-                        <Link
-                            href="/"
-                            className="px-6 py-3 bg-accent-400 text-black font-bold font-mono hover:bg-accent-300 transition-colors pixel-button"
-                            onClick={() => event("404_navigation", { label: "go_home" })}
-                        >
-                            HOME →
-                        </Link>
-                        <Link
-                            href="/articles"
-                            className="px-6 py-3 bg-white text-black font-bold font-mono hover:bg-gray-100 transition-colors pixel-button"
-                            onClick={() => event("404_navigation", { label: "view_articles" })}
-                        >
-                            ARTICLES →
-                        </Link>
-                    </div>
+                <div className="flex max-w-[460px] flex-col gap-4">
+                    <span className="fw-label fw-label--ruby">Error 404</span>
+                    <h1 className="m-0 font-display text-[56px] font-normal leading-[0.9] md:text-[72px]">GAME OVER</h1>
+                    <p className="fw-body m-0 text-muted">
+                        This page isn&apos;t here. Bit fell asleep looking for it.
+                    </p>
+                    <Link
+                        href="/"
+                        className="fw-btn self-start"
+                        onClick={() => event("404_navigation", { label: "go_home" })}
+                    >
+                        ▶ Continue
+                    </Link>
                 </div>
-            </div>
-
-            <style jsx>{`
-                @keyframes fadeInUp {
-                    from {
-                        opacity: 0;
-                        transform: translateY(24px);
-                    }
-                    to {
-                        opacity: 1;
-                        transform: translateY(0);
-                    }
-                }
-            `}</style>
+            </section>
         </ContainerBlock>
     );
 };

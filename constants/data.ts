@@ -14,12 +14,24 @@ interface ConferenceTalk {
 interface Experience {
     title: string;
     company: string;
+    location?: string;
     startDate: string; // Format: "YYYY-MM" or "YYYY-MM-DD"
     endDate?: string | null; // Format: "YYYY-MM" or "YYYY-MM-DD", null for current role
-    /** Omit for employers that can't be linked — e.g. a company still in stealth. */
+    /** Omit for employers that can't be linked. */
     companyLink?: string;
-    /** Omit while a role is too new to describe. The entry renders without a body. */
-    desc?: string;
+    /** Résumé bullets. Wrap a phrase in **double asterisks** to bold it. */
+    bullets?: string[];
+}
+
+interface Education {
+    school: string;
+    location: string;
+    degree: string;
+}
+
+interface Certification {
+    issuer: string;
+    names: string[];
 }
 
 interface SocialLinks {
@@ -49,6 +61,8 @@ interface UserData {
     articles: Article[];
     conferenceTalks: ConferenceTalk[];
     experience: Experience[];
+    education: Education[];
+    certifications: Certification[];
     resumeUrl: string;
     socialLinks: SocialLinks;
     rainbowContent: string[];
@@ -155,71 +169,111 @@ const userData: UserData = {
         },
     ],
     upcomingEngagements: [],
+    // Source: the résumé (Dec 2026). Keep the two in step.
     experience: [
         {
-            title: "Head of Product",
-            company: "Early-stage AI startup",
-            startDate: "2026-06",
+            title: "Co-Founder",
+            company: "TolemyAI",
+            location: "New York, NY",
+            startDate: "2026-09",
             endDate: null, // Current role
-            // No companyLink: the company is in stealth.
-            desc: "Building a new kind of agentic intelligence platform, powering fundamental research for institutional investors.",
+            bullets: [
+                "Building the **workforce management system for AI agents**",
+                "Defined **vision, product strategy, and module roadmap**; built prototypes, now in talks with early design partners",
+            ],
+        },
+        {
+            title: "Head of Product",
+            company: "Second Foundation",
+            location: "New York, NY",
+            startDate: "2026-06",
+            endDate: "2026-08",
+            bullets: [
+                "Built and tested an **MVP of an agentic research platform** for institutional investors as part of the founding team, earning strong early client feedback",
+            ],
         },
         {
             title: "Head of Product Strategy",
             company: "Akoya",
+            location: "New York, NY & Boston, MA",
             startDate: "2022-11",
             endDate: "2026-06",
             companyLink: "https://akoya.com",
-            desc: "Led a team of product managers, hiring junior PMs and growing them into senior roles, while owning Akoya's multi-year strategy, pricing, and go-to-market. Drove a 0-to-1 product from concept to the company's first multi-million dollar client in under 18 months, directly supporting pipeline efforts that generated tens of millions in ARR.",
-        },
-        {
-            title: "Product Manager",
-            company: "Akoya",
-            startDate: "2022-02",
-            endDate: "2022-11",
-            companyLink: "https://akoya.com",
-            desc: "Led 30+ client interviews and market analysis to deliver an acceleration plan adopted by Akoya's leadership and board. Owned the strategy and execution of Akoya's tokenization product, and launched v2 of the core data access platform, expanding financial institution coverage and driving adoption.",
+            bullets: [
+                "Drove creation and adoption of a **multi-year product roadmap**, aligning executives and board on Akoya's strategy",
+                "Validated **5+ strategic initiatives** from concept to MVP, taking one **0-to-1 product to Akoya's first multi-million dollar client in under 18 months** and supporting pipeline that generated **tens of millions in ARR**",
+                "Built and led the **product management team** (3+ PMs and analysts) and its operating process, growing junior hires into senior roles and cutting analysis turnaround time by **30%**",
+                "Built **commercial models** across all products, improving **financial predictability** and margin expansion",
+                "Championed **AI adoption** across product and engineering (Claude rollout, training, new tools and techniques)",
+            ],
         },
         {
             title: "Business Strategy & Execution Manager",
             company: "Akoya",
+            location: "New York, NY & Boston, MA",
             startDate: "2021-10",
-            endDate: "2022-02",
+            endDate: "2022-11",
             companyLink: "https://akoya.com",
-            desc: "Established the foundation for Akoya's product discipline: standardizing pricing models, conducting market and competitive research, and gathering requirements that shaped the development of the company's core data access products.",
+            bullets: [
+                "Led **market analysis**, **30+ client interviews** to deliver acceleration plan adopted by Akoya leadership and board",
+                "Owned strategy and execution of **tokenization product**, establishing it as a cornerstone offering",
+                "Launched **v2 of Akoya's core data access products**, expanding coverage and boosting financial institution adoption",
+                "Standardized **pricing models across 5+ products**, simplifying sales motions and aligning with market benchmarks",
+            ],
         },
         {
-            title: "Global AWS Alliance Lead, Financial Services",
+            title: "Global AWS Alliance Lead | Financial Services",
             company: "Capgemini",
+            location: "New York, NY",
             startDate: "2020-06",
             endDate: "2021-10",
             companyLink: "https://capgemini.com",
-            desc: "Managed the global AWS-Capgemini Financial Services partnership across 90+ accounts and all major geographies, encompassing $400M+ in partner-influenced revenue.",
+            bullets: [
+                "Managed **global AWS partnership** across **90+ financial services accounts** (North America, Europe, Asia Pacific)",
+                "Drove **go-to-market** and enablement for new cloud offerings, doubling bookings and sales pipeline **100%+ year-over-year**",
+                "Partnered with senior executives to guide **alliance governance**, **reporting**, and **marketing** (social campaigns, thought leadership, webinars)",
+            ],
         },
         {
-            title: "Manager",
+            title: "Senior Consultant | Various Consulting Roles",
             company: "Capgemini",
-            startDate: "2020-03",
+            location: "New York, NY",
+            startDate: "2017-08",
             endDate: "2020-06",
             companyLink: "https://capgemini.com",
-            desc: "Led a 6-week technology and operations readiness assessment for a leading U.S. transaction bank, directing 23 senior experts, surfacing 50+ risks, and delivering an actionable remediation roadmap.",
-        },
-        {
-            title: "Senior Consultant (and Previous Roles)",
-            company: "Capgemini",
-            startDate: "2017-08",
-            endDate: "2020-03",
-            companyLink: "https://capgemini.com",
-            desc: "Led strategy and architecture for a shared open banking utility across 10 leading U.S. banks, aligning institutions on registration, consent management, token issuance, and API standards. Earlier roles covered digital transformation and fintech across banking and capital markets.",
+            bullets: [
+                "**Open Banking Utility**: Unified strategy and functional architecture across 10 leading U.S. banks to create a shared open banking utility, covering registration, onboarding, consent, token management, and API standards",
+                "**Market Influence**: Translated PSD2 and European open banking lessons for U.S. adoption, shaping functional requirements and leading vendor selection for fintech onboarding platforms",
+                "**Program Leadership**: Directed a readiness assessment for a top U.S. transaction bank, leading 23 senior experts, identifying 50+ risks, and delivering an actionable remediation roadmap",
+                "**Innovation Projects**: Delivered blockchain proofs-of-concept for insurance and banking clients, authoring requirements, building MVPs, and managing cross-shore engineering teams",
+            ],
         },
         {
             title: "Co-Founder",
             company: "HubRoad",
+            location: "Chicago, IL",
             startDate: "2016-09",
-            endDate: "2017-12",
+            endDate: "2017-09",
             companyLink: "https://www.linkedin.com/company/17894778/?lipi=urn%3Ali%3Apage%3Ad_flagship3_profile_view_base%3BW11mJDKSQ7aX0v%2Fu3u16pg%3D%3D",
-            desc: "Defined business plan, business model, and marketing strategy for the product introduction and the startup.",
+            bullets: [
+                "Founded startup recognized in **Chicago Innovation Challenge** (3rd place), **FAEA Startup Competition** (semi-finalist)",
+                "Defined **business plan**, **marketing strategy**, and **product roadmap**, prioritizing features for MVP launch",
+                "Collected feedback from **50+ students** to identify bugs, new features, driving iterative improvements to the MVP",
+            ],
         },
+    ],
+    education: [
+        { school: "INSA Lyon", location: "Lyon, France", degree: "Master of Industrial Engineering and Management" },
+        {
+            school: "Illinois Institute of Technology",
+            location: "Chicago, IL",
+            degree: "Master of Industrial Technology and Operations (Supply Chain Management)",
+        },
+    ],
+    certifications: [
+        { issuer: "AIPMM", names: ["Certified Digital Product Manager"] },
+        { issuer: "Amazon Web Services", names: ["Certified Cloud Practitioner"] },
+        { issuer: "Section", names: ["Certified Business Strategy", "Certified Product Strategy", "Certified Storytelling for Influence"] },
     ],
     resumeUrl: "/_florian-wahl-resume.pdf",
     socialLinks: {
@@ -230,11 +284,11 @@ const userData: UserData = {
         github: "https://github.com/florian-wahl",
     },
     rainbowContent: [
+        "Thought Leader.",
         "Product Manager.",
-        "Photographer.",
-        "Engineer.",
         "Strategist.",
-        "Thought Leader."
+        "Engineer.",
+        "Photographer."
     ]
 };
 

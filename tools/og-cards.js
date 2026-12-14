@@ -12,11 +12,11 @@
  * produce byte-identical files.
  *
  * Layout is built from plain objects and handed to satori (layout -> SVG), then
- * resvg turns the SVG into a PNG. No JSX and no browser. The look is the pixel
- * system's dark theme: near-black ground, white 4px frames, hard zero-blur
- * shadows, the yellow-400 accent, uppercase Inter with 0.05em tracking. Fonts
- * are the static latin .woff files from @fontsource, since satori can't read
- * woff2 or variable fonts.
+ * resvg turns the SVG into a PNG. No JSX and no browser. The look is the design
+ * system's dark theme: Sweetie-16 navy ground, 3px frames, hard zero-blur
+ * shadows, Jersey 10 headlines, VT323 labels and chips, Atkinson body. Colours
+ * are read from styles/ds/tokens.css; fonts are the static latin .woff files
+ * from @fontsource, since satori can't read woff2.
  */
 
 const fs = require("fs");
@@ -26,33 +26,35 @@ const satori = require("satori").default || require("satori");
 const { Resvg } = require("@resvg/resvg-js");
 const sharp = require("sharp");
 
-/* ---------- Tokens (pixel system, dark theme) ---------- */
+/* ---------- Tokens (dark theme, from styles/ds/tokens.css) ---------- */
 
-const BG = "#0a0a0a"; // bg (dark)
-const ELEV = "#1a1a1a"; // bg-elev-1 (dark): pixel-card fill
-const FG = "#ffffff"; // fg (dark)
-const MUTED = "#9ca3af"; // fg-muted (dark)
-const BORDER = "#ffffff"; // border (dark)
-const ACCENT = require("../tailwind.config.js").theme.extend.colors.accent[400]; // accent-400
-const SHADOW = "#000000"; // shadows stay black in both themes
-const TRACK = "0.05em"; // tracking-pixel
+const ROOT = path.join(__dirname, "..");
+const css = fs.readFileSync(path.join(ROOT, "styles", "ds", "tokens.css"), "utf8");
+const darkBlock = css.slice(css.indexOf(":root, [data-theme=\"dark\"]"), css.indexOf("[data-theme=\"light\"]"));
+const token = (name) => {
+  const m = darkBlock.match(new RegExp(`--${name}:\\s*([^;]+);`));
+  if (!m) throw new Error(`token --${name} missing from tokens.css`);
+  return m[1].trim();
+};
+const T = Object.fromEntries(
+  ["bg", "surface", "ink", "muted", "line", "shadow-ink", "window", "window-ink", "window-rule", "gold", "cyan", "on-fill"].map((n) => [n, token(n)])
+);
 
 const W = 1200;
 const H = 630;
-const PAD = 64;
 
-const ROOT = path.join(__dirname, "..");
 const POSTS = path.join(ROOT, "posts");
 const OUT = path.join(ROOT, "public", "og");
 
 /* ---------- Fonts ---------- */
 
-const font = (file) =>
-  fs.readFileSync(path.join(ROOT, "node_modules", "@fontsource", "inter", "files", file));
+const font = (pkg, file) => fs.readFileSync(path.join(ROOT, "node_modules", "@fontsource", pkg, "files", file));
 
 const FONTS = [
-  { name: "Inter", data: font("inter-latin-400-normal.woff"), weight: 400, style: "normal" },
-  { name: "Inter", data: font("inter-latin-700-normal.woff"), weight: 700, style: "normal" },
+  { name: "Jersey 10", data: font("jersey-10", "jersey-10-latin-400-normal.woff"), weight: 400, style: "normal" },
+  { name: "VT323", data: font("vt323", "vt323-latin-400-normal.woff"), weight: 400, style: "normal" },
+  { name: "Atkinson", data: font("atkinson-hyperlegible", "atkinson-hyperlegible-latin-400-normal.woff"), weight: 400, style: "normal" },
+  { name: "Atkinson", data: font("atkinson-hyperlegible", "atkinson-hyperlegible-latin-700-normal.woff"), weight: 700, style: "normal" },
 ];
 
 /* ---------- Layout helpers ---------- */
@@ -63,64 +65,28 @@ const el = (type, style, children) => ({
   props: { style: { display: "flex", ...style }, children },
 });
 
-const text = (size, weight, color, extra = {}) => ({
-  fontFamily: "Inter",
-  fontWeight: weight,
-  fontSize: size,
-  color,
-  ...extra,
-});
+const display = (size, color = T.ink, extra = {}) => ({ fontFamily: "Jersey 10", fontSize: size, lineHeight: 0.9, color, textTransform: "uppercase", ...extra });
+const hud = (size, color = T.ink, extra = {}) => ({ fontFamily: "VT323", fontSize: size, lineHeight: 1, color, ...extra });
+const body = (size, color = T.ink, extra = {}) => ({ fontFamily: "Atkinson", fontSize: size, lineHeight: 1.45, color, ...extra });
 
-// The designation badge: accent fill, black text, 4px frame, hard shadow.
-const badge = (label) =>
-  el(
-    "div",
-    {
-      ...text(24, 700, "#000000", { letterSpacing: TRACK, textTransform: "uppercase" }),
-      background: ACCENT,
-      border: "4px solid #000000",
-      boxShadow: `4px 4px 0 ${SHADOW}`,
-      padding: "10px 20px",
-    },
-    label
-  );
-
-const meta = (label) =>
-  el("div", text(24, 700, ACCENT, { letterSpacing: TRACK, textTransform: "uppercase" }), label);
-
-const footer = () =>
-  el("div", { justifyContent: "space-between", alignItems: "center", marginTop: 32 }, [
-    el("div", text(26, 700, FG, { letterSpacing: TRACK }), "FLORIAN WAHL"),
-    el("div", text(24, 400, MUTED, { letterSpacing: TRACK }), "WAHLFLORIAN.COM"),
+// fw-label: gold square marker + uppercase VT323.
+const label = (text) =>
+  el("div", { alignItems: "center" }, [
+    el("div", { width: 20, height: 20, background: T.gold, border: `3px solid ${T.line}`, marginRight: 16 }),
+    el("div", hud(40, T.ink, { letterSpacing: 3, textTransform: "uppercase" }), text),
   ]);
 
-// Page ground with faint scanlines, framing a single pixel-card.
-const card = (children) =>
-  el(
-    "div",
-    {
-      width: W,
-      height: H,
-      padding: 40,
-      boxSizing: "border-box",
-      background: BG,
-      backgroundImage: "repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(255,255,255,0.03) 2px, rgba(255,255,255,0.03) 4px)",
-    },
-    [
-      el(
-        "div",
-        {
-          flex: 1,
-          flexDirection: "column",
-          padding: PAD - 40,
-          background: ELEV,
-          border: `4px solid ${BORDER}`,
-          boxShadow: `8px 8px 0 ${SHADOW}`,
-        },
-        children
-      ),
-    ]
-  );
+// fw-chip
+const chip = (text, fill) => el("div", { ...hud(36, T["on-fill"], { textTransform: "uppercase" }), background: fill, padding: "2px 14px" }, text);
+
+const footer = () =>
+  el("div", { justifyContent: "space-between", alignItems: "center", borderTop: `3px solid ${T.line}`, paddingTop: 24 }, [
+    el("div", display(44), "Florian Wahl"),
+    el("div", hud(32, T.muted), "WAHLFLORIAN.COM"),
+  ]);
+
+const page = (children) =>
+  el("div", { width: W, height: H, padding: 56, boxSizing: "border-box", flexDirection: "column", background: T.bg }, children);
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
@@ -130,64 +96,51 @@ function formatDate(value) {
   return `${MONTHS[d.getUTCMonth()]} ${d.getUTCFullYear()}`;
 }
 
-const titleSize = (len) => (len <= 50 ? 64 : len <= 80 ? 54 : 46);
+const titleSize = (len) => (len <= 40 ? 104 : len <= 70 ? 88 : 72);
 
 /* ---------- Cards ---------- */
 
 function articleCard(title, date) {
-  return card([
+  return page([
     el("div", { justifyContent: "space-between", alignItems: "center" }, [
-      badge("Article"),
-      ...(date ? [meta(date)] : []),
+      chip("Essay", T.cyan),
+      ...(date ? [el("div", hud(36, T.muted), date)] : []),
     ]),
-    el("div", { flex: 1 }),
-    el(
-      "div",
-      text(titleSize(title.length), 700, FG, {
-        lineHeight: 1.1,
-        letterSpacing: TRACK,
-        textTransform: "uppercase",
-        maxWidth: 1000,
-      }),
-      title
-    ),
-    el("div", { flex: 1 }),
-    el("div", { width: "100%", height: 4, background: BORDER }),
+    el("div", { flex: 1, alignItems: "center" }, [
+      el("div", display(titleSize(title.length), T.ink, { maxWidth: 1060 }), title),
+    ]),
     footer(),
   ]);
 }
 
 async function defaultCard() {
-  const png = await sharp(path.join(ROOT, "public", "headshot.webp"))
-    .resize(336, 336)
-    .png()
-    .toBuffer();
+  const png = await sharp(path.join(ROOT, "public", "headshot.webp")).resize(224, 224).png().toBuffer();
   const src = `data:image/png;base64,${png.toString("base64")}`;
 
-  return card([
+  // fw-window: navy fill, dark 3px frame, 2px inner rule, 4px hard drop.
+  const windowBox = el(
+    "div",
+    { background: T["shadow-ink"], padding: 3, boxShadow: `8px 8px 0 ${T["shadow-ink"]}` },
+    [
+      el("div", { background: T.window, border: `2px solid ${T["window-rule"]}`, padding: 24, alignItems: "flex-start" }, [
+        el("div", { border: `3px solid ${T["window-ink"]}` }, [{ type: "img", props: { src, width: 224, height: 224 } }]),
+      ]),
+    ]
+  );
+
+  return page([
     el("div", { flex: 1, alignItems: "center", justifyContent: "space-between" }, [
       el("div", { flexDirection: "column", alignItems: "flex-start" }, [
-        badge("Product Leader"),
-        el(
-          "div",
-          text(108, 700, FG, { lineHeight: 1, letterSpacing: TRACK, marginTop: 32, flexDirection: "column" }),
-          [el("div", {}, "FLORIAN"), el("div", {}, "WAHL")]
-        ),
-        el(
-          "div",
-          text(26, 400, MUTED, { lineHeight: 1.5, maxWidth: 560, marginTop: 24 }),
-          "Fintech infrastructure: open banking, payments, and data access."
-        ),
+        label("Product Leader"),
+        el("div", display(176, T.ink, { lineHeight: 0.82, marginTop: 28, flexDirection: "column" }), [
+          el("div", {}, "Florian"),
+          el("div", {}, "Wahl"),
+        ]),
+        el("div", body(30, T.muted, { maxWidth: 600, marginTop: 28 }), "Fintech infrastructure: open banking, payments, and data access."),
       ]),
-      el(
-        "div",
-        { border: `4px solid ${BORDER}`, boxShadow: `8px 8px 0 ${SHADOW}`, background: BG, padding: 12 },
-        [{ type: "img", props: { src, width: 336, height: 336 } }]
-      ),
+      windowBox,
     ]),
-    el("div", { justifyContent: "flex-end" }, [
-      el("div", text(24, 400, MUTED, { letterSpacing: TRACK }), "WAHLFLORIAN.COM"),
-    ]),
+    el("div", { justifyContent: "flex-end" }, [el("div", hud(32, T.muted), "WAHLFLORIAN.COM")]),
   ]);
 }
 

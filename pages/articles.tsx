@@ -5,6 +5,7 @@ import userData from "../constants/data";
 import { getAllPostsMeta, PostMeta } from "../lib/posts";
 import { event } from "../utils/analytics";
 import type { GetStaticProps, NextPage } from "next";
+import { Section, SectionHeader, monthYear } from "../components/ds";
 
 interface FeedItem {
     title: string;
@@ -23,100 +24,69 @@ interface ArticlesPageProps {
 
 const ArticleCard: React.FC<{ item: FeedItem }> = ({ item }) => {
     const isHosted = !!item.slug;
-    const href = isHosted ? `/articles/${item.slug}` : item.link!;
-
-    const inner = (
-        <div className="w-full h-full pixel-card bg-gray-900 overflow-hidden group flex flex-col">
-            {item.imgUrl && (
-                <div className="h-52 relative overflow-hidden flex-shrink-0">
-                    <img
-                        src={item.imgUrl}
-                        alt={`${item.title} thumbnail`}
-                        loading="lazy"
-                        decoding="async"
-                        className="absolute inset-0 w-full h-full object-cover opacity-80 group-hover:opacity-100 transition-opacity duration-300"
-                    />
-                </div>
+    const body = (
+        <>
+            <span className="fw-card__meta">
+                <span className={isHosted ? "fw-chip fw-chip--essay" : "fw-chip fw-chip--cyan"}>{isHosted ? "Essay" : "Article"}</span>
+                <span>
+                    {item.date && monthYear(item.date)}
+                    {item.readingTime ? ` · ${item.readingTime} min` : ""}
+                </span>
+            </span>
+            <span className="fw-card__title">{item.title}</span>
+            {isHosted ? (
+                <span className="fw-link mt-auto">Read essay →</span>
+            ) : (
+                <span className="fw-link fw-out mt-auto">{new URL(item.link!).hostname.replace(/^www\./, "")}</span>
             )}
-            <div className="p-6 flex flex-col flex-1">
-                {(item.date || item.readingTime) && (
-                    <p className="text-xs text-gray-500 dark:text-gray-400 font-mono mb-2 flex items-center gap-2">
-                        {item.date && new Date(item.date).toLocaleDateString("en-US", {
-                            year: "numeric",
-                            month: "long",
-                            day: "numeric",
-                            timeZone: "UTC",
-                        })}
-                        {item.date && item.readingTime && <span>·</span>}
-                        {item.readingTime && <span>{item.readingTime} MIN READ</span>}
-                    </p>
-                )}
-                <h2 className="text-black dark:text-white font-bold text-lg font-mono group-hover:text-accent-600 dark:group-hover:text-accent-400 transition-colors">
-                    {item.title.toUpperCase()}
-                </h2>
-                <div className="mt-auto pt-4 flex items-center text-accent-600 dark:text-accent-400 text-sm font-mono">
-                    READ {isHosted ? "ESSAY" : "ARTICLE"} →
-                </div>
-            </div>
-        </div>
+        </>
     );
 
     if (isHosted) {
         return (
             <Link
-                href={href}
-                className="w-full block"
+                href={`/articles/${item.slug}`}
+                className="fw-card h-full"
                 onClick={() => event("article_click", { title: item.title, category: "blog", label: item.title })}
             >
-                {inner}
+                {body}
             </Link>
         );
     }
-
     return (
         <a
-            href={href}
+            href={item.link}
             target="_blank"
             rel="noopener noreferrer"
-            className="w-full block"
+            className="fw-card h-full"
             onClick={() => event("article_click", { title: item.title, category: "articles", label: item.title })}
         >
-            {inner}
+            {body}
         </a>
     );
 };
 
-const ArticlesPage: NextPage<ArticlesPageProps> = ({ feedItems }) => {
-    return (
-        <ContainerBlock
-            customMeta={{
-                title: "Florian Wahl - Articles on Product & Fintech",
-                description:
-                    "Read Florian Wahl's articles and blog posts on product strategy, fintech innovation, digital transformation, and open finance.",
-                type: "blog",
-            }}
-        >
-            <section className="bg-white dark:bg-[#0a0a0a] py-20 transition-colors duration-300">
-                <div className="max-w-6xl mx-auto px-4">
-                    <div className="mb-16">
-                        <h1 className="text-3xl md:text-5xl lg:text-6xl font-bold text-black dark:text-white mb-4 pixel-text">
-                            ARTICLES
-                        </h1>
-                        <p className="text-xl text-gray-700 dark:text-gray-300 font-mono">
-                            Writing
-                        </p>
-                    </div>
-
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pb-20">
-                        {feedItems.map((item, idx) => (
-                            <ArticleCard key={item.slug ?? item.link ?? idx} item={item} />
-                        ))}
-                    </div>
-                </div>
-            </section>
-        </ContainerBlock>
-    );
-};
+const ArticlesPage: NextPage<ArticlesPageProps> = ({ feedItems }) => (
+    <ContainerBlock
+        customMeta={{
+            title: "Florian Wahl - Articles on Product & Fintech",
+            description:
+                "Read Florian Wahl's articles and blog posts on product strategy, fintech innovation, digital transformation, and open finance.",
+            type: "blog",
+        }}
+    >
+        <Section rule={false}>
+            <SectionHeader as="h1" title="Writing" />
+            <ul className="m-0 grid list-none grid-cols-1 gap-6 p-0 md:grid-cols-2 lg:grid-cols-3">
+                {feedItems.map((item, idx) => (
+                    <li key={item.slug ?? item.link ?? idx}>
+                        <ArticleCard item={item} />
+                    </li>
+                ))}
+            </ul>
+        </Section>
+    </ContainerBlock>
+);
 
 export const getStaticProps: GetStaticProps<ArticlesPageProps> = async () => {
     const posts = getAllPostsMeta();

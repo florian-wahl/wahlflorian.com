@@ -1,0 +1,84 @@
+/* Florian Wahl Design System — generated from tokens.json */
+
+:root, [data-theme="dark"] {
+  --bg: #1a1c2c;
+  --surface: #232538;
+  --band: #20223a;
+  --tag-bg: #333c57;
+  --ink: #f4f4f4;
+  --muted: #94b0c2;
+  --line: #566c86;
+  --shadow-ink: #0d0e16;
+  --link: #73eff7;
+  --window: #29366f;
+  --window-ink: #f4f4f4;
+  --window-rule: #94b0c2;
+  --gold: #ffcd75;
+  --cyan: #73eff7;
+  --ruby: #b13e53;
+  --ruby-text: #e0758a;
+  --coral: #ef7d57;
+  --coral-text: #ef7d57;
+  --teal: #257179;
+  --on-fill: #1a1c2c;
+  --ruby-ink: #f4f4f4;
+  --focus: #ffcd75;
+  --focus-gap: #1a1c2c;
+  --shadow-sm: 2px 2px 0 #0d0e16;
+  --shadow: 4px 4px 0 #0d0e16;
+  --shadow-lg: 6px 6px 0 #0d0e16;
+  --shadow-window-rule: inset 0 0 0 2px #94b0c2;
+}
+
+[data-theme="light"] {
+  --bg: #f4f4f4;
+  --surface: #ffffff;
+  --band: #e9edf1;
+  --tag-bg: #ffffff;
+  --ink: #1a1c2c;
+  --muted: #566c86;
+  --line: #1a1c2c;
+  --shadow-ink: #1a1c2c;
+  --link: #257179;
+  --ruby-text: #b13e53;
+  --coral-text: #b8410f;
+  --shadow-sm: 2px 2px 0 #1a1c2c;
+  --shadow: 4px 4px 0 #1a1c2c;
+  --shadow-lg: 6px 6px 0 #1a1c2c;
+}
+
+:root {
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-7: 28px;
+  --space-8: 40px;
+  --space-9: 56px;
+  --space-10: 64px;
+  --radius: 0px;
+  --border: 3px;
+  --border-thin: 2px;
+  --border-rule: 2px;
+  --font-display: 'Jersey 10', 'Pixelify Sans', ui-monospace, monospace;
+  --font-body: 'Atkinson Hyperlegible', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-hud: 'VT323', ui-monospace, monospace;
+  --font-code: 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace;
+}
+
+.fw-hero { font-family: var(--font-display); font-size: 150px; line-height: 0.82; font-weight: 400; letter-spacing: 1px; }
+.fw-h1 { font-family: var(--font-display); font-size: 72px; line-height: 0.9; font-weight: 400; }
+.fw-h2 { font-family: var(--font-display); font-size: 56px; line-height: 0.9; font-weight: 400; }
+.fw-h3 { font-family: var(--font-display); font-size: 32px; line-height: 1; font-weight: 400; }
+.fw-button { font-family: var(--font-display); font-size: 28px; line-height: 1; font-weight: 400; }
+.fw-nav { font-family: var(--font-display); font-size: 24px; line-height: 1; font-weight: 400; }
+.fw-body-lg { font-family: var(--font-body); font-size: 19px; line-height: 1.55; font-weight: 400; }
+.fw-body { font-family: var(--font-body); font-size: 17px; line-height: 1.55; font-weight: 400; }
+.fw-body-strong { font-family: var(--font-body); font-size: 19px; line-height: 1.35; font-weight: 700; }
+.fw-small { font-family: var(--font-body); font-size: 15px; line-height: 1.45; font-weight: 400; }
+.fw-label { font-family: var(--font-hud); font-size: 24px; line-height: 1; font-weight: 400; letter-spacing: 2px; }
+.fw-dialogue { font-family: var(--font-hud); font-size: 23px; line-height: 1.1; font-weight: 400; }
+.fw-meta { font-family: var(--font-hud); font-size: 20px; line-height: 1.1; font-weight: 400; }
+.fw-code { font-family: var(--font-code); font-size: 15px; line-height: 1.6; font-weight: 400; }

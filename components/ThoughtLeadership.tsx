@@ -19,11 +19,11 @@ interface ThoughtLeadershipProps {
     hostedPosts?: { title: string; date: string; slug: string }[];
 }
 
-// Chip colours have jobs: gold = TALK, cyan = ARTICLE (Tag README). Essays are writing too.
+// Chip colours: gold = TALK, cyan = ARTICLE (Tag README); teal = ESSAY, a site addition in globals.css.
 const CHIP: Record<Item["type"], { label: string; className: string }> = {
     talk: { label: "Talk", className: "fw-chip" },
     article: { label: "Article", className: "fw-chip fw-chip--cyan" },
-    essay: { label: "Essay", className: "fw-chip fw-chip--cyan" },
+    essay: { label: "Essay", className: "fw-chip fw-chip--essay" },
 };
 
 const Card: React.FC<{ item: Item }> = ({ item }) => {

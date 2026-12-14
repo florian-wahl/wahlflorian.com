@@ -123,3 +123,25 @@ body {
 .post-body hr { border: 0; border-top: var(--border) solid var(--line); margin: 2rem 0; }
 .post-body strong { font-weight: 700; }
 .post-body img { border: var(--border) solid var(--line); }
+
+/* ---- Site overrides of the design-system components ----
+   Kept here (not in styles/ds/, which stays a verbatim copy of the artifact).
+   Fold them into the artifact when it is next revised. */
+
+/* Chips: centre the VT323 label vertically. In a flex row the chip was
+   stretched to the row height with its text pinned to the top. */
+.fw-card__meta { align-items: center; }
+.fw-chip {
+  display: inline-flex;
+  align-items: center;
+  line-height: 1;
+  padding: 3px var(--space-2) 2px;
+}
+
+/* Essay chip: Florian's own writing, told apart from external ARTICLES. */
+.fw-chip--essay { background: var(--teal); color: var(--ruby-ink); }
+
+/* Timeline: a wider left column so company names stay on one line. */
+@media (min-width: 768px) {
+  .fw-timeline-row { grid-template-columns: 280px minmax(0, 1fr); }
+}

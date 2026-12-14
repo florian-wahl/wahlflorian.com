@@ -27,7 +27,7 @@ const ArticleCard: React.FC<{ item: FeedItem }> = ({ item }) => {
     const body = (
         <>
             <span className="fw-card__meta">
-                <span className="fw-chip fw-chip--cyan">{isHosted ? "Essay" : "Article"}</span>
+                <span className={isHosted ? "fw-chip fw-chip--essay" : "fw-chip fw-chip--cyan"}>{isHosted ? "Essay" : "Article"}</span>
                 <span>
                     {item.date && monthYear(item.date)}
                     {item.readingTime ? ` · ${item.readingTime} min` : ""}

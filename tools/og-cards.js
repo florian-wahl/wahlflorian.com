@@ -12,10 +12,11 @@
  * produce byte-identical files.
  *
  * Layout is built from plain objects and handed to satori (layout -> SVG), then
- * resvg turns the SVG into a PNG. No JSX and no browser. Colors are the dark
- * theme tokens (DESIGN.md §2.2), the F mark is the geometry from
- * `tools/favicon.js` without its tile, and fonts are the static latin .woff
- * files from @fontsource, since satori can't read woff2 or variable fonts.
+ * resvg turns the SVG into a PNG. No JSX and no browser. The look is the pixel
+ * system's dark theme: near-black ground, white 4px frames, hard zero-blur
+ * shadows, the yellow-400 accent, uppercase Inter with 0.05em tracking. Fonts
+ * are the static latin .woff files from @fontsource, since satori can't read
+ * woff2 or variable fonts.
  */
 
 const fs = require("fs");
@@ -25,39 +26,33 @@ const satori = require("satori").default || require("satori");
 const { Resvg } = require("@resvg/resvg-js");
 const sharp = require("sharp");
 
-/* ---------- Tokens ---------- */
+/* ---------- Tokens (pixel system, dark theme) ---------- */
 
-const CANVAS = "#101418"; // --canvas (dark)
-const INK = "#E3E7EB"; // --ink
-const MUTED = "#8F979F"; // --ink-muted
-const RULE = "#2E353D"; // --rule
-const ACCENT = "#D68B57"; // --accent
+const BG = "#0a0a0a"; // bg (dark)
+const ELEV = "#1a1a1a"; // bg-elev-1 (dark): pixel-card fill
+const FG = "#ffffff"; // fg (dark)
+const MUTED = "#9ca3af"; // fg-muted (dark)
+const BORDER = "#ffffff"; // border (dark)
+const ACCENT = require("../tailwind.config.js").theme.extend.colors.accent[400]; // accent-400
+const SHADOW = "#000000"; // shadows stay black in both themes
+const TRACK = "0.05em"; // tracking-pixel
 
 const W = 1200;
 const H = 630;
-const PAD = 80;
+const PAD = 64;
 
 const ROOT = path.join(__dirname, "..");
 const POSTS = path.join(ROOT, "posts");
 const OUT = path.join(ROOT, "public", "og");
 
-// Same geometry as tools/favicon.js, on its 16-unit grid.
-const GRID = 16;
-const RECTS = [
-  { x: 4, y: 3, w: 2, h: 10 }, // stem
-  { x: 6, y: 3, w: 6, h: 2 }, // top arm
-  { x: 6, y: 7, w: 4, h: 2 }, // mid arm
-];
-
 /* ---------- Fonts ---------- */
 
-const font = (pkg, file) =>
-  fs.readFileSync(path.join(ROOT, "node_modules", "@fontsource", pkg, "files", file));
+const font = (file) =>
+  fs.readFileSync(path.join(ROOT, "node_modules", "@fontsource", "inter", "files", file));
 
 const FONTS = [
-  { name: "Instrument Sans", data: font("instrument-sans", "instrument-sans-latin-700-normal.woff"), weight: 700, style: "normal" },
-  { name: "Inter", data: font("inter", "inter-latin-400-normal.woff"), weight: 400, style: "normal" },
-  { name: "Inter", data: font("inter", "inter-latin-500-normal.woff"), weight: 500, style: "normal" },
+  { name: "Inter", data: font("inter-latin-400-normal.woff"), weight: 400, style: "normal" },
+  { name: "Inter", data: font("inter-latin-700-normal.woff"), weight: 700, style: "normal" },
 ];
 
 /* ---------- Layout helpers ---------- */
@@ -68,57 +63,63 @@ const el = (type, style, children) => ({
   props: { style: { display: "flex", ...style }, children },
 });
 
-function mark(size) {
-  const u = size / GRID;
-  return el(
+const text = (size, weight, color, extra = {}) => ({
+  fontFamily: "Inter",
+  fontWeight: weight,
+  fontSize: size,
+  color,
+  ...extra,
+});
+
+// The designation badge: accent fill, black text, 4px frame, hard shadow.
+const badge = (label) =>
+  el(
     "div",
-    { position: "relative", width: size, height: size },
-    RECTS.map((r) =>
-      el("div", {
-        position: "absolute",
-        left: r.x * u,
-        top: r.y * u,
-        width: r.w * u,
-        height: r.h * u,
-        background: ACCENT,
-      })
-    )
+    {
+      ...text(24, 700, "#000000", { letterSpacing: TRACK, textTransform: "uppercase" }),
+      background: ACCENT,
+      border: "4px solid #000000",
+      boxShadow: `4px 4px 0 ${SHADOW}`,
+      padding: "10px 20px",
+    },
+    label
   );
-}
 
-// The default card sets the name as its headline, so its header is the mark
-// alone; repeating the name there reads as a stutter.
-const header = ({ name = true } = {}) =>
-  el("div", { alignItems: "center", gap: 16 }, [
-    mark(48),
-    ...(name
-      ? [el("div", { fontFamily: "Instrument Sans", fontWeight: 700, fontSize: 28, color: INK }, "Florian Wahl")]
-      : []),
+const meta = (label) =>
+  el("div", text(24, 700, ACCENT, { letterSpacing: TRACK, textTransform: "uppercase" }), label);
+
+const footer = () =>
+  el("div", { justifyContent: "space-between", alignItems: "center", marginTop: 32 }, [
+    el("div", text(26, 700, FG, { letterSpacing: TRACK }), "FLORIAN WAHL"),
+    el("div", text(24, 400, MUTED, { letterSpacing: TRACK }), "WAHLFLORIAN.COM"),
   ]);
 
-const kicker = (label, date) =>
-  el("div", { alignItems: "center" }, [
-    el("div", { width: 40, height: 2, background: ACCENT, marginRight: 16 }),
-    el(
-      "div",
-      { fontFamily: "Inter", fontWeight: 500, fontSize: 22, letterSpacing: "0.08em", color: ACCENT, textTransform: "uppercase" },
-      label
-    ),
-    ...(date
-      ? [el("div", { fontFamily: "Inter", fontWeight: 400, fontSize: 22, color: MUTED, whiteSpace: "pre" }, ` · ${date}`)]
-      : []),
-  ]);
-
-const footer = () => [
-  el("div", { width: "100%", height: 1, background: RULE, marginTop: 40 }),
-  el("div", { fontFamily: "Inter", fontWeight: 400, fontSize: 24, color: MUTED, marginTop: 24 }, "wahlflorian.com"),
-];
-
+// Page ground with faint scanlines, framing a single pixel-card.
 const card = (children) =>
   el(
     "div",
-    { width: W, height: H, padding: PAD, boxSizing: "border-box", background: CANVAS, flexDirection: "column" },
-    children
+    {
+      width: W,
+      height: H,
+      padding: 40,
+      boxSizing: "border-box",
+      background: BG,
+      backgroundImage: "repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(255,255,255,0.03) 2px, rgba(255,255,255,0.03) 4px)",
+    },
+    [
+      el(
+        "div",
+        {
+          flex: 1,
+          flexDirection: "column",
+          padding: PAD - 40,
+          background: ELEV,
+          border: `4px solid ${BORDER}`,
+          boxShadow: `8px 8px 0 ${SHADOW}`,
+        },
+        children
+      ),
+    ]
   );
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
@@ -126,63 +127,67 @@ const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "
 function formatDate(value) {
   const d = value instanceof Date ? value : new Date(String(value));
   if (Number.isNaN(d.getTime())) return "";
-  return `${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]} ${d.getUTCFullYear()}`;
+  return `${MONTHS[d.getUTCMonth()]} ${d.getUTCFullYear()}`;
 }
 
-const titleSize = (len) => (len <= 60 ? 68 : len <= 90 ? 58 : 50);
+const titleSize = (len) => (len <= 50 ? 64 : len <= 80 ? 54 : 46);
 
 /* ---------- Cards ---------- */
 
 function articleCard(title, date) {
   return card([
-    header(),
-    el("div", { flex: 1 }), // flexible space
-    kicker("Essay", date),
+    el("div", { justifyContent: "space-between", alignItems: "center" }, [
+      badge("Article"),
+      ...(date ? [meta(date)] : []),
+    ]),
+    el("div", { flex: 1 }),
     el(
       "div",
-      {
-        fontFamily: "Instrument Sans",
-        fontWeight: 700,
-        fontSize: titleSize(title.length),
+      text(titleSize(title.length), 700, FG, {
         lineHeight: 1.1,
-        color: INK,
+        letterSpacing: TRACK,
+        textTransform: "uppercase",
         maxWidth: 1000,
-        marginTop: 24,
-      },
+      }),
       title
     ),
-    ...footer(),
+    el("div", { flex: 1 }),
+    el("div", { width: "100%", height: 4, background: BORDER }),
+    footer(),
   ]);
 }
 
 async function defaultCard() {
   const png = await sharp(path.join(ROOT, "public", "headshot.webp"))
-    .resize(300, 300)
+    .resize(336, 336)
     .png()
     .toBuffer();
   const src = `data:image/png;base64,${png.toString("base64")}`;
 
   return card([
-    header({ name: false }),
     el("div", { flex: 1, alignItems: "center", justifyContent: "space-between" }, [
-      el("div", { flexDirection: "column" }, [
-        kicker("Product Leader"),
+      el("div", { flexDirection: "column", alignItems: "flex-start" }, [
+        badge("Product Leader"),
         el(
           "div",
-          { fontFamily: "Instrument Sans", fontWeight: 700, fontSize: 84, lineHeight: 1.1, color: INK, marginTop: 24 },
-          "Florian Wahl"
+          text(108, 700, FG, { lineHeight: 1, letterSpacing: TRACK, marginTop: 32, flexDirection: "column" }),
+          [el("div", {}, "FLORIAN"), el("div", {}, "WAHL")]
         ),
         el(
           "div",
-          { fontFamily: "Inter", fontWeight: 400, fontSize: 30, lineHeight: 1.4, color: MUTED, maxWidth: 560, marginTop: 16 },
+          text(26, 400, MUTED, { lineHeight: 1.5, maxWidth: 560, marginTop: 24 }),
           "Fintech infrastructure: open banking, payments, and data access."
         ),
       ]),
-      el("div", { width: 302, height: 302, border: `1px solid ${RULE}`, borderRadius: 4 }, [
-        { type: "img", props: { src, width: 300, height: 300, style: { borderRadius: 3 } } },
-      ]),
+      el(
+        "div",
+        { border: `4px solid ${BORDER}`, boxShadow: `8px 8px 0 ${SHADOW}`, background: BG, padding: 12 },
+        [{ type: "img", props: { src, width: 336, height: 336 } }]
+      ),
     ]),
-    ...footer(),
+    el("div", { justifyContent: "flex-end" }, [
+      el("div", text(24, 400, MUTED, { letterSpacing: TRACK }), "WAHLFLORIAN.COM"),
+    ]),
   ]);
 }
 

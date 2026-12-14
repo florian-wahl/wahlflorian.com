@@ -1,0 +1,129 @@
+
+/* Florian Wahl Design System — component styles. Every value comes from tokens.css. */
+
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font-body); -webkit-font-smoothing: antialiased; }
+a { color: var(--link); }
+
+/* ---- Focus: 3px gold ring outside a 2px ink gap, both themes ---- */
+:where(a, button, input, select, textarea, [tabindex]):focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px var(--focus-gap);
+}
+
+/* ---- Type helpers ---- */
+.fw-upper { text-transform: uppercase; }
+.fw-muted { color: var(--muted); }
+.fw-cursor { color: var(--ruby-text); animation: fw-blink 1s steps(1) infinite; }
+
+/* ---- Button ---- */
+.fw-btn {
+  display: inline-flex; align-items: center; gap: var(--space-2);
+  font-family: var(--font-display); font-size: 28px; line-height: 1; text-transform: uppercase; text-decoration: none;
+  padding: var(--space-3) var(--space-5);
+  background: var(--gold); color: var(--on-fill);
+  border: var(--border) solid var(--line); border-radius: var(--radius);
+  box-shadow: var(--shadow); cursor: pointer;
+  transition: transform 0.1s steps(2), box-shadow 0.1s steps(2);
+}
+.fw-btn:hover { transform: translate(-2px, -2px); box-shadow: var(--shadow-lg); }
+.fw-btn:active { transform: translate(0, 0); box-shadow: var(--shadow-sm); }
+.fw-btn--secondary { background: transparent; color: var(--link); border-color: var(--link); box-shadow: none; }
+.fw-btn--secondary:hover, .fw-btn--secondary:active { transform: none; box-shadow: none; background: var(--surface); }
+.fw-btn--danger { background: var(--ruby); color: var(--ruby-ink); }
+
+/* ---- Off-site link arrow: the pixel ↗ ---- */
+.fw-out::after {
+  content: ""; display: inline-block; width: 0.55em; height: 0.55em; margin-left: 0.25em; vertical-align: 0.05em;
+  background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 7 7'%3E%3Cpath d='M2 0h5v5h-1v-4h-4zM5 1h1v1h-1zM4 2h1v1h-1zM3 3h1v1h-1zM2 4h1v1h-1zM1 5h1v1h-1zM0 6h1v1h-1z'/%3E%3C/svg%3E") no-repeat center / contain;
+          mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 7 7'%3E%3Cpath d='M2 0h5v5h-1v-4h-4zM5 1h1v1h-1zM4 2h1v1h-1zM3 3h1v1h-1zM2 4h1v1h-1zM1 5h1v1h-1zM0 6h1v1h-1z'/%3E%3C/svg%3E") no-repeat center / contain;
+}
+.fw-link { font-family: var(--font-hud); font-size: 20px; color: var(--link); text-decoration: none; }
+.fw-link:hover { text-decoration: underline; text-decoration-thickness: 2px; }
+
+/* ---- Label: marker + HUD text, never framed ---- */
+.fw-label { display: inline-flex; align-items: center; gap: 10px; font-family: var(--font-hud); font-size: 24px; line-height: 1; letter-spacing: 2px; text-transform: uppercase; color: var(--ink); }
+.fw-label::before { content: ""; width: 12px; height: 12px; flex: none; background: var(--gold); border: var(--border-thin) solid var(--line); }
+.fw-label--ruby::before { background: var(--ruby); }
+.fw-label--teal::before { background: var(--teal); }
+
+/* ---- Tag and chip ---- */
+.fw-tag { display: inline-block; font-family: var(--font-hud); font-size: 20px; line-height: 1.1; text-transform: uppercase; padding: 2px 10px; background: var(--tag-bg); color: var(--ink); border: var(--border-thin) solid var(--line); }
+.fw-chip { display: inline-block; font-family: var(--font-hud); font-size: 20px; line-height: 1.1; text-transform: uppercase; padding: 0 var(--space-2); background: var(--gold); color: var(--on-fill); }
+.fw-chip--cyan { background: var(--cyan); }
+.fw-chip--coral { background: var(--coral); }
+.fw-chip--ruby { background: var(--ruby); color: var(--ruby-ink); }
+.fw-chip--teal { background: var(--teal); color: var(--ruby-ink); }
+
+/* ---- Card ---- */
+.fw-card { display: flex; flex-direction: column; gap: var(--space-3); padding: var(--space-5); background: var(--surface); color: var(--ink); border: var(--border) solid var(--line); box-shadow: var(--shadow); text-decoration: none; transition: transform 0.1s steps(2), box-shadow 0.1s steps(2); }
+a.fw-card:hover { transform: translate(-2px, -2px); box-shadow: var(--shadow-lg); }
+.fw-card__meta { display: flex; justify-content: space-between; font-family: var(--font-hud); font-size: 20px; color: var(--muted); }
+.fw-card__title { font-size: 19px; font-weight: 700; line-height: 1.35; }
+
+/* ---- Window (dialogue box) ---- */
+.fw-window { background: var(--window); color: var(--window-ink); border: var(--border) solid var(--shadow-ink); box-shadow: var(--shadow-window-rule), var(--shadow); padding: var(--space-5); }
+.fw-window__speaker { font-family: var(--font-display); font-size: 26px; line-height: 1; color: var(--cyan); text-transform: uppercase; }
+.fw-window__text { margin: 0; font-family: var(--font-hud); font-size: 23px; line-height: 1.1; }
+.fw-window__next { color: var(--gold); animation: fw-blink 1s steps(1) infinite; }
+
+/* ---- Section header ---- */
+.fw-section-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-4); }
+.fw-section-head h2 { margin: 0; font-family: var(--font-display); font-weight: 400; font-size: 72px; line-height: 0.9; text-transform: uppercase; }
+.fw-section-head p { margin: 0; font-size: 17px; color: var(--muted); }
+
+/* ---- Site header, nav, theme toggle, footer ---- */
+.fw-header { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-7); padding: var(--space-4) var(--space-8); border-bottom: var(--border) solid var(--line); }
+.fw-wordmark { font-family: var(--font-display); font-size: 32px; line-height: 1; color: var(--ink); text-decoration: none; }
+.fw-nav { display: flex; flex-wrap: wrap; gap: var(--space-6); margin-left: auto; }
+.fw-nav a { font-family: var(--font-display); font-size: 24px; line-height: 1; text-transform: uppercase; color: var(--ink); text-decoration: none; }
+.fw-nav a[aria-current="page"], .fw-nav a:hover { color: var(--link); }
+.fw-toggle { display: inline-flex; padding: 0; background: var(--surface); border: var(--border) solid var(--line); font-family: var(--font-hud); font-size: 18px; cursor: pointer; }
+.fw-toggle span { padding: 2px var(--space-2); color: var(--ink); }
+.fw-toggle span[data-on] { background: var(--link); color: var(--bg); }
+.fw-footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-4); padding: 18px var(--space-8); border-top: var(--border) solid var(--line); font-family: var(--font-hud); font-size: 20px; color: var(--muted); }
+
+/* ---- Experience timeline row ---- */
+.fw-timeline-row { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: var(--space-7); padding: var(--space-5) 0; border-top: var(--border) dashed var(--line); }
+.fw-timeline-row__company { font-family: var(--font-display); font-size: 30px; line-height: 1; color: var(--link); text-transform: uppercase; }
+.fw-timeline-row__dates { font-family: var(--font-hud); font-size: 20px; color: var(--muted); }
+.fw-timeline-row__title { font-family: var(--font-display); font-size: 32px; line-height: 1; text-transform: uppercase; }
+.fw-timeline-row__desc { font-size: 17px; line-height: 1.55; color: var(--muted); }
+
+/* ---- HP bar ---- */
+.fw-hp { height: 12px; display: flex; background: var(--bg); border: var(--border) solid var(--line); }
+.fw-hp > span { background: var(--cyan); }
+.fw-hp--ruby > span { background: var(--ruby); }
+.fw-hp--gold > span { background: var(--gold); }
+
+/* ---- Input ---- */
+.fw-field { display: flex; flex-direction: column; gap: 6px; }
+.fw-field label { font-family: var(--font-hud); font-size: 20px; color: var(--muted); }
+.fw-input { font-family: var(--font-hud); font-size: 22px; padding: 6px var(--space-3); background: var(--surface); color: var(--ink); border: var(--border) solid var(--line); border-radius: var(--radius); }
+
+/* ---- Tabs ---- */
+.fw-tabs { display: flex; flex-wrap: wrap; gap: 6px; }
+.fw-tabs button { font-family: var(--font-display); font-size: 24px; line-height: 1; padding: var(--space-2) var(--space-3); background: var(--surface); color: var(--ink); border: var(--border) solid var(--line); cursor: pointer; text-transform: uppercase; }
+.fw-tabs button[aria-selected="true"] { background: var(--cyan); color: var(--on-fill); }
+
+/* ---- App: sidebar and issue row ---- */
+.fw-sidebar { display: flex; flex-direction: column; gap: var(--space-3); padding: var(--space-5); }
+.fw-sidebar a { font-family: var(--font-display); font-size: 24px; line-height: 1; color: var(--window-ink); text-decoration: none; text-transform: uppercase; }
+.fw-sidebar a[aria-current="page"] { color: var(--gold); }
+.fw-sidebar a[aria-current="page"]::before { content: "▶ "; }
+.fw-issue-row { display: grid; grid-template-columns: 84px minmax(0, 1fr) 70px 70px; gap: var(--space-4); align-items: center; padding: var(--space-3) var(--space-4); border-bottom: var(--border-thin) solid var(--line); background: var(--surface); }
+.fw-issue-row__name { font-family: var(--font-display); font-size: 24px; line-height: 1; text-transform: uppercase; }
+.fw-issue-row__msg { font-size: 15px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fw-issue-row__num { font-family: var(--font-hud); font-size: 22px; }
+
+/* ---- Mascot ---- */
+.fw-mascot { image-rendering: pixelated; display: block; }
+
+/* ---- Motion ---- */
+@keyframes fw-blink { 50% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .fw-cursor, .fw-window__next { animation: none; }
+  .fw-btn, .fw-card { transition: none; }
+  .fw-btn:hover, a.fw-card:hover { transform: none; }
+}

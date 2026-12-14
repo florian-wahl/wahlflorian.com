@@ -24,7 +24,7 @@ function MyApp({ Component, pageProps }: AppProps) {
         // hint arrived long after the browser had already started fetching the
         // image via loading="eager" + fetchpriority="high" — which is what the
         // "preloaded but not used within a few seconds" console warning was
-        // reporting. OptimizedImage handles priority loading on its own.
+        // reporting. The hero headshot sets fetchpriority="high" itself.
 
         // Add performance monitoring
         if (typeof window !== 'undefined' && 'performance' in window) {
@@ -61,7 +61,7 @@ function MyApp({ Component, pageProps }: AppProps) {
     }, [router.events, gaId]);
 
     return (
-        <ThemeProvider defaultTheme="dark" attribute="class" enableSystem>
+        <ThemeProvider defaultTheme="dark" attribute="data-theme" enableSystem={false}>
             {gaId && <GoogleAnalytics gaId={gaId} />}
             <Component {...pageProps} />
         </ThemeProvider>

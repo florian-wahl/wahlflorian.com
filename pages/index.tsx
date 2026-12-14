@@ -20,7 +20,7 @@ const Home: NextPage<HomeProps> = ({ postsMeta }) => {
         >
             <Hero />
             <UpcomingEngagements />
-            <ThoughtLeadership limit={8} hostedPosts={postsMeta} />
+            <ThoughtLeadership limit={9} hostedPosts={postsMeta} />
             <Experience variant="compact" />
         </ContainerBlock>
     );

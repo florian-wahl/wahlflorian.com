@@ -1,309 +1,125 @@
+/* Design system v2 (https://claude.ai/artifact/GFToxcsQbpboijZJaEcEEg).
+   ds/tokens.css and ds/components.css are copied verbatim from the artifact;
+   never hand-edit them, re-copy instead. Fonts load in pages/_document.tsx. */
+@import 'ds/tokens.css';
+@import 'ds/components.css';
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
-@import 'fonts.css';
-
 html,
 body {
-  padding: 0;
-  margin: 0;
-  font-family: 'Inter var', -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Oxygen, Ubuntu,
-    Cantarell, Fira Sans, Droid Sans, Helvetica Neue, sans-serif;
-  background-color: #ffffff;
-  color: #000000;
-  transition: background-color 0.3s ease, color 0.3s ease;
-}
-
-html.dark,
-html.dark body {
-  background-color: #0a0a0a;
-  color: #ffffff;
-}
-
-a {
-  color: inherit;
-  text-decoration: none;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-body);
 }
 
 * {
   box-sizing: border-box;
 }
 
-.heroimg {
-  width: 100%;
-  max-width: 500px;
-}
-
-/* Pixel/Retro Gaming Aesthetic */
-.pixel-text {
-  font-family: 'Inter var', monospace;
+/* Jersey 10 is never set below 24px (DESIGN.md). Section titles scale down on
+   phones but stay above that floor. */
+.fw-section-head h1,
+.fw-section-head h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 48px;
+  line-height: 0.9;
   text-transform: uppercase;
-  letter-spacing: 0.05em;
 }
-
-
-.pixel-border {
-  border: 4px solid #000000;
-  box-shadow:
-    4px 4px 0px #000000,
-    inset 2px 2px 0px rgba(0, 0, 0, 0.1);
-}
-
-html.dark .pixel-border {
-  border: 4px solid #ffffff;
-  box-shadow:
-    4px 4px 0px #000000,
-    inset 2px 2px 0px rgba(255, 255, 255, 0.3);
-}
-
-.pixel-card {
-  position: relative;
-  background: #f5f5f5;
-  border: 4px solid #000000;
-  box-shadow:
-    8px 8px 0px #000000,
-    inset 2px 2px 0px rgba(0, 0, 0, 0.05);
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-html.dark .pixel-card {
-  background: #1a1a1a;
-  border: 4px solid #ffffff;
-  box-shadow:
-    8px 8px 0px #000000,
-    inset 2px 2px 0px rgba(255, 255, 255, 0.1);
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-.pixel-card:hover {
-  transform: translate(-2px, -2px);
-  box-shadow:
-    10px 10px 0px #000000,
-    inset 2px 2px 0px rgba(0, 0, 0, 0.05);
-}
-
-html.dark .pixel-card:hover {
-  box-shadow:
-    10px 10px 0px #000000,
-    inset 2px 2px 0px rgba(255, 255, 255, 0.1);
-}
-
-.pixel-button {
-  position: relative;
-  border: 4px solid #000000;
-  box-shadow:
-    4px 4px 0px #000000,
-    inset -2px -2px 0px rgba(0, 0, 0, 0.2);
-  transition: all 0.1s ease;
-}
-
-.pixel-button:hover {
-  transform: translate(-2px, -2px);
-  box-shadow:
-    6px 6px 0px #000000,
-    inset -2px -2px 0px rgba(0, 0, 0, 0.2);
-}
-
-.pixel-button:active {
-  transform: translate(0px, 0px);
-  box-shadow:
-    2px 2px 0px #000000,
-    inset -2px -2px 0px rgba(0, 0, 0, 0.2);
-}
-
-/* Pixelated effect for images */
-.pixel-image {
-  image-rendering: pixelated;
-  image-rendering: -moz-crisp-edges;
-  image-rendering: crisp-edges;
-}
-
-/* Retro scanline effect */
-.scanlines::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  background: repeating-linear-gradient(0deg,
-      rgba(0, 0, 0, 0.1) 0px,
-      rgba(0, 0, 0, 0.1) 1px,
-      transparent 1px,
-      transparent 2px);
-  pointer-events: none;
-  z-index: 1;
-}
-
-/* Glitch effect for hover states */
-@keyframes glitch {
-  0% {
-    transform: translate(0);
-  }
-
-  20% {
-    transform: translate(-2px, 2px);
-  }
-
-  40% {
-    transform: translate(-2px, -2px);
-  }
-
-  60% {
-    transform: translate(2px, 2px);
-  }
-
-  80% {
-    transform: translate(2px, -2px);
-  }
-
-  100% {
-    transform: translate(0);
+@media (min-width: 768px) {
+  .fw-section-head h1,
+  .fw-section-head h2 {
+    font-size: 72px;
   }
 }
 
-.glitch:hover {
-  animation: glitch 0.3s infinite;
+/* Timeline rows stack at phone width (TimelineRow README). */
+@media (max-width: 767px) {
+  .fw-timeline-row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-3);
+  }
 }
 
-/* Blog post body typography */
+/* Header nav: at phone width it wraps under the wordmark (SiteHeader README). */
+@media (max-width: 767px) {
+  .fw-header {
+    padding: var(--space-4);
+    gap: var(--space-4);
+  }
+  .fw-nav {
+    margin-left: 0;
+    width: 100%;
+    gap: var(--space-4);
+  }
+  .fw-footer {
+    padding: 18px var(--space-4);
+  }
+}
+
+/* Blog post body */
 .post-body {
-  font-family: 'Inter var', monospace;
-  color: #000000;
-  line-height: 1.8;
+  font-family: var(--font-body);
+  font-size: 17px;
+  line-height: 1.55;
+  color: var(--ink);
 }
-
-html.dark .post-body {
-  color: #e5e5e5;
-}
-
 .post-body h1,
 .post-body h2,
 .post-body h3,
 .post-body h4 {
-  font-weight: 700;
-  font-family: 'Inter var', monospace;
+  font-family: var(--font-display);
+  font-weight: 400;
   text-transform: uppercase;
-  letter-spacing: 0.05em;
-  margin-top: 2.5rem;
-  margin-bottom: 1rem;
-  color: #000000;
+  line-height: 1;
+  margin: 2.5rem 0 1rem;
 }
-
-html.dark .post-body h1,
-html.dark .post-body h2,
-html.dark .post-body h3,
-html.dark .post-body h4 {
-  color: #ffffff;
-}
-
-.post-body h1 { font-size: 2rem; }
-.post-body h2 { font-size: 1.5rem; }
-.post-body h3 { font-size: 1.2rem; }
-.post-body h4 { font-size: 1rem; }
-
-.post-body p {
-  margin-bottom: 1.5rem;
-}
-
+.post-body h1 { font-size: 56px; }
+.post-body h2 { font-size: 40px; }
+.post-body h3 { font-size: 32px; }
+.post-body h4 { font-size: 26px; }
+.post-body p { margin-bottom: 1.25rem; }
 .post-body a {
-  color: theme('colors.accent.600');
+  color: var(--link);
   text-decoration: underline;
+  text-decoration-thickness: 2px;
   text-underline-offset: 3px;
 }
-
-html.dark .post-body a {
-  color: theme('colors.accent.400');
-}
-
-.post-body a:hover {
-  color: #92400e;
-}
-
-html.dark .post-body a:hover {
-  color: theme('colors.accent.200');
-}
-
 .post-body ul,
-.post-body ol {
-  padding-left: 1.5rem;
-  margin-bottom: 1.5rem;
-}
-
-.post-body ul { list-style-type: disc; }
+.post-body ol { padding-left: 1.5rem; margin-bottom: 1.25rem; }
+.post-body ul { list-style-type: square; }
 .post-body ol { list-style-type: decimal; }
-
-.post-body li {
-  margin-bottom: 0.5rem;
-}
-
+.post-body li { margin-bottom: 0.5rem; }
 .post-body blockquote {
-  border-left: 4px solid theme('colors.accent.600');
-  padding-left: 1rem;
-  margin-left: 0;
-  margin-bottom: 1.5rem;
-  color: #4b5563;
-  font-style: italic;
+  margin: 0 0 1.25rem;
+  padding: var(--space-4) var(--space-5);
+  background: var(--band);
+  border: var(--border-thin) solid var(--line);
+  color: var(--muted);
 }
-
-html.dark .post-body blockquote {
-  border-color: theme('colors.accent.400');
-  color: #9ca3af;
-}
-
 .post-body code {
-  font-family: monospace;
-  background-color: #f3f4f6;
-  color: #1f2937;
-  padding: 0.15rem 0.4rem;
-  border: 2px solid #000000;
-  font-size: 0.875rem;
+  font-family: var(--font-code);
+  font-size: 15px;
+  background: var(--surface);
+  border: var(--border-thin) solid var(--line);
+  padding: 0.1rem 0.35rem;
 }
-
-html.dark .post-body code {
-  background-color: #1f2937;
-  color: #e5e7eb;
-  border-color: #ffffff;
-}
-
 .post-body pre {
-  background-color: #f3f4f6;
-  border: 4px solid #000000;
-  box-shadow: 4px 4px 0px #000000;
-  padding: 1.25rem;
+  font-family: var(--font-code);
+  font-size: 15px;
+  line-height: 1.6;
+  background: var(--surface);
+  border: var(--border) solid var(--line);
+  box-shadow: var(--shadow);
+  padding: var(--space-5);
   overflow-x: auto;
-  margin-bottom: 1.5rem;
+  margin-bottom: 1.25rem;
 }
-
-html.dark .post-body pre {
-  background-color: #111827;
-  border-color: #ffffff;
-  box-shadow: 4px 4px 0px #000000;
-}
-
-.post-body pre code {
-  background: none;
-  border: none;
-  padding: 0;
-  color: inherit;
-}
-
-.post-body hr {
-  border: none;
-  border-top: 4px solid #000000;
-  margin: 2rem 0;
-}
-
-html.dark .post-body hr {
-  border-color: #ffffff;
-}
-
-.post-body strong {
-  font-weight: 700;
-  color: #000000;
-}
-
-html.dark .post-body strong {
-  color: #ffffff;
-}
+.post-body pre code { background: none; border: 0; padding: 0; }
+.post-body hr { border: 0; border-top: var(--border) solid var(--line); margin: 2rem 0; }
+.post-body strong { font-weight: 700; }
+.post-body img { border: var(--border) solid var(--line); }

@@ -1,30 +1,31 @@
-const colors = require("tailwindcss/colors");
+// Colours, fonts and shadows point at the design-system CSS variables in
+// styles/ds/tokens.css, so both themes follow automatically: no `dark:` variants.
+const v = (name) => `var(--${name})`;
 module.exports = {
-  mode: "jit",
   content: [
     "./pages/**/*.{js,ts,jsx,tsx}",
     "./components/**/*.{js,ts,jsx,tsx}",
   ],
-  darkMode: "class", // or 'media' or 'class'
+  darkMode: ["selector", '[data-theme="dark"]'],
   theme: {
     extend: {
-      // The one chromatic colour. Components use `accent-*` shades, never a hue
-      // name, so changing the accent is this single line (plus nothing else:
-      // globals.css and tools/og-cards.js read it from here).
-      colors: {
-        accent: colors.yellow,
+      colors: Object.fromEntries(
+        [
+          "bg", "surface", "band", "tag-bg", "ink", "muted", "line", "shadow-ink",
+          "link", "window", "window-ink", "window-rule", "gold", "cyan", "ruby",
+          "ruby-text", "coral", "coral-text", "teal", "on-fill", "ruby-ink",
+        ].map((n) => [n, v(n)])
+      ),
+      fontFamily: {
+        display: v("font-display"),
+        body: v("font-body"),
+        hud: v("font-hud"),
+        code: v("font-code"),
       },
-      transitionDuration: {
-        0: "0ms",
-        2000: "2000ms",
-        4000: "4000ms",
-      },
+      boxShadow: { px: v("shadow"), "px-sm": v("shadow-sm"), "px-lg": v("shadow-lg") },
+      borderWidth: { 3: "3px" },
+      maxWidth: { page: "1280px" },
     },
   },
-  variants: {
-    extend: {},
-    display: ["responsive", "group-hover", "group-focus"],
-  },
-
   plugins: [],
 };

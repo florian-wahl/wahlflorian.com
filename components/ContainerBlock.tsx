@@ -39,9 +39,11 @@ const ContainerBlock: React.FC<ContainerBlockProps> = ({ children, customMeta = 
         <div>
             <Head>
                 <title>{meta.title}</title>
-                <link rel="icon" href="/favicon.ico" />
-                <meta key="theme-light" name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
-                <meta key="theme-dark" name="theme-color" content="#0a0a0a" media="(prefers-color-scheme: dark)" />
+                <link rel="icon" href="/favicon.ico" sizes="any" />
+                <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+                <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+                <meta key="theme-light" name="theme-color" content="#f4f4f4" media="(prefers-color-scheme: light)" />
+                <meta key="theme-dark" name="theme-color" content="#1a1c2c" media="(prefers-color-scheme: dark)" />
                 <meta name="robots" content="follow, index" />
                 <meta content={meta.description} name="description" />
                 <meta name="keywords" content="Florian Wahl, Product Leader, Product Strategy, Fintech, Digital Transformation, Akoya, Open Finance, Payments, API Development" />
@@ -160,11 +162,11 @@ const ContainerBlock: React.FC<ContainerBlockProps> = ({ children, customMeta = 
             </Head>
             {/* Flex column so the footer sits at the bottom on short pages
                 (404, contact) instead of floating mid-viewport. */}
-            <main className="flex min-h-screen w-full flex-col bg-white dark:bg-[#0a0a0a] transition-colors duration-300">
+            <div className="flex min-h-screen w-full flex-col bg-bg text-ink">
                 <Navbar />
-                <div className="flex-1">{children}</div>
+                <main className="flex-1">{children}</main>
                 <Footer />
-            </main>
+            </div>
         </div>
     );
 };

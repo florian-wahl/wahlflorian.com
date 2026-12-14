@@ -78,7 +78,7 @@ const Hero: React.FC = () => {
                         </div>
                     </div>
 
-                    <div className="fw-window flex max-w-[520px] items-start gap-4 lg:w-[460px]">
+                    <div className="fw-window flex items-center gap-5 self-start lg:self-center">
                         <img
                             src={userData.avatarUrl}
                             alt={`${userData.name}, ${userData.designation}`}
@@ -87,13 +87,10 @@ const Hero: React.FC = () => {
                             fetchPriority="high"
                             className="h-[112px] w-[112px] flex-none border-2 border-window-ink object-cover"
                         />
-                        <div className="flex flex-col gap-2">
-                            <span className="fw-window__speaker">{firstName}</span>
-                            <p className="fw-window__text">
-                                A decade in fintech. Now building product at an early-stage AI startup in {userData.address}.{" "}
-                                <span className="fw-window__next" aria-hidden="true">▼</span>
-                            </p>
-                        </div>
+                        <p className="fw-window__text whitespace-nowrap">
+                            {userData.address}{" "}
+                            <span className="fw-window__next" aria-hidden="true">▼</span>
+                        </p>
                     </div>
                 </div>
 

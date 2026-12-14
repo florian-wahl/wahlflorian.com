@@ -18,7 +18,7 @@ disagree, the artifact wins; fix the code.
   (`bg-surface`, `text-muted`, `border-line`, …), plus `font-display/body/hud/code`
   and `shadow-px`. Both themes follow the variables, so components use **no
   `dark:` variants**.
-- Site-only additions (the MENU panel under 1024px, chip centring, the teal
+- Site-only additions (the MENU panel under 1024px, the bio dialogue and Bit's blink, chip centring, the teal
   essay chip, the wider timeline column, phone-width scaling, the post body) sit in
   `styles/globals.css`, built from the same variables.
 - Fonts are hosted Google Fonts, linked in `pages/_document.tsx`.
@@ -51,9 +51,11 @@ disagree, the artifact wins; fix the code.
 9. **Icons:** the pixel set in `components/PixelIcons.tsx` and
    `components/SocialLinks.tsx`, inline SVG with `currentColor`, at 16/24/32px.
    No emoji, no outline icons.
-10. **Bit the bulldog** (`public/mascot/`) appears on the 404 and as the favicon
-    only: never in the header, never redrawn or recoloured, shown at whole
-    multiples of 24×21.
+10. **Bit the bulldog** (`public/mascot/`) appears on the 404, as the favicon,
+    and in an avatar card in the home page's bio text box
+    (`components/BioDialogue.tsx`), where he blinks: the sleepy drawing flashes
+    over the awake one. Never in the header, never beside the wordmark, never
+    redrawn or recoloured, shown at whole multiples of 24×21.
 11. **Dark is the default theme** (`defaultTheme="dark"`, `attribute="data-theme"`
     in `pages/_app.tsx`). Light stays available via the toggle; every change must
     look right in both.

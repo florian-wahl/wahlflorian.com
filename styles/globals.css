@@ -177,3 +177,55 @@ body {
 @media (min-width: 768px) {
   .fw-timeline-row { grid-template-columns: 280px minmax(0, 1fr); }
 }
+
+/* Bio dialogue straddling the hero's bottom rule: top half hero ground, the
+   3px rule at the midpoint, bottom half the next section's ground. */
+.bio-straddle {
+  --below: var(--band);
+  background: linear-gradient(
+    to bottom,
+    var(--bg) calc(50% - 1.5px),
+    var(--line) calc(50% - 1.5px),
+    var(--line) calc(50% + 1.5px),
+    var(--below) calc(50% + 1.5px)
+  );
+}
+.bio-straddle--bg { --below: var(--bg); }
+
+/* Bio dialogue (components/BioDialogue.tsx). Bit in an avatar card that blinks:
+   the sleepy drawing sits over the awake one and flashes on for ~130ms every
+   4.5s, as a hard step, not a fade. Site addition. */
+.bit-avatar {
+  position: relative;
+  flex: none;
+  padding: 10px;
+  background: var(--window-rule);
+  border: var(--border-thin) solid var(--window-ink);
+  box-shadow: 3px 3px 0 var(--shadow-ink);
+}
+.bit-blink {
+  position: absolute;
+  inset: 10px;
+  animation: bit-blink 4.5s steps(1, end) infinite;
+}
+@keyframes bit-blink {
+  0% { opacity: 0; }
+  93% { opacity: 1; }
+  96% { opacity: 0; }
+}
+.bio-pager {
+  font-family: var(--font-hud);
+  font-size: 22px;
+  line-height: 1;
+  color: var(--window-ink);
+  background: none;
+  border: 0;
+  padding: 8px 4px;
+  min-height: 44px;
+  min-width: 44px;
+  cursor: pointer;
+}
+.bio-pager:disabled { opacity: 0.35; cursor: default; }
+@media (prefers-reduced-motion: reduce) {
+  .bit-blink { animation: none; opacity: 0; }
+}

@@ -13,7 +13,8 @@ const formatUpcomingDate = (dateStr: string): string => {
     return isNaN(d) ? `${months[m]} ${year}` : `${months[m]} ${d}, ${year}`;
 };
 
-const UpcomingEngagements: React.FC = () => {
+/** `rule={false}` when the bio dialogue directly above already draws the dividing rule. */
+const UpcomingEngagements: React.FC<{ rule?: boolean }> = ({ rule = true }) => {
     const engagements = useMemo(
         () => [...(userData.upcomingEngagements ?? [])].sort((a, b) => a.date.localeCompare(b.date)),
         []
@@ -22,7 +23,7 @@ const UpcomingEngagements: React.FC = () => {
     if (engagements.length === 0) return null;
 
     return (
-        <Section labelledBy="upcoming-heading">
+        <Section rule={rule} labelledBy="upcoming-heading">
             <SectionHeader id="upcoming-heading" title="Upcoming" />
             <ul className="m-0 grid list-none grid-cols-1 gap-6 p-0 md:grid-cols-2 lg:grid-cols-3">
                 {engagements.map((item) => (

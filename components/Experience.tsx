@@ -14,18 +14,22 @@ interface ExperienceProps {
 const dateRange = (start: string, end?: string | null) =>
     `${monthYear(start)} – ${end ? monthYear(end) : "Current"}`;
 
-/** Render a résumé bullet, bolding **phrases** in ink against the muted text. */
-const Rich: React.FC<{ text: string }> = ({ text }) => (
-    <>
-        {text.split("**").map((part, i) =>
-            i % 2 ? (
-                <strong key={i} className="font-bold text-ink">{part}</strong>
-            ) : (
-                <React.Fragment key={i}>{part}</React.Fragment>
-            )
-        )}
-    </>
-);
+/**
+ * Render a résumé bullet. The data keeps the résumé's **bold** marks, but the
+ * site shows them as plain text (too much contrast on the web); only a leading
+ * run-in label like "**Open Banking Utility**: …" stays bold.
+ */
+const Rich: React.FC<{ text: string }> = ({ text }) => {
+    const label = text.match(/^\*\*([^*]+)\*\*:/);
+    const strip = (s: string) => s.replace(/\*\*/g, "");
+    if (!label) return <>{strip(text)}</>;
+    return (
+        <>
+            <strong className="font-bold text-ink">{label[1]}</strong>
+            {strip(text.slice(label[0].length - 1))}
+        </>
+    );
+};
 
 /** Experience as fw-timeline-row entries: company, dates and location left; title and bullets right. */
 const Experience: React.FC<ExperienceProps> = ({ as = "h2", variant = "full" }) => {

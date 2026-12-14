@@ -78,14 +78,14 @@ const Hero: React.FC = () => {
                         </div>
                     </div>
 
-                    <div className="fw-window flex items-center gap-5 self-start lg:self-center">
+                    <div className="fw-window flex flex-col items-center gap-4 self-start lg:self-center">
                         <img
                             src={userData.avatarUrl}
                             alt={`${userData.name}, ${userData.designation}`}
-                            width={112}
-                            height={112}
+                            width={168}
+                            height={168}
                             fetchPriority="high"
-                            className="h-[112px] w-[112px] flex-none border-2 border-window-ink object-cover"
+                            className="h-[168px] w-[168px] flex-none border-2 border-window-ink object-cover"
                         />
                         <p className="fw-window__text whitespace-nowrap">
                             {userData.address}{" "}

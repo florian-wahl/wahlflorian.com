@@ -45,15 +45,47 @@ body {
   }
 }
 
-/* Header nav: at phone width it wraps under the wordmark (SiteHeader README). */
+/* Header below 1024px: wordmark + MENU button on one row; the links open in a
+   panel under the bar (components/Navbar.tsx). The design system lets the nav
+   wrap instead, which took four rows on a phone. Site addition. */
+.site-menu-btn {
+  font-family: var(--font-display);
+  font-size: 24px;
+  line-height: 1;
+  text-transform: uppercase;
+  padding: 6px var(--space-3);
+  background: var(--surface);
+  color: var(--ink);
+  border: var(--border) solid var(--line);
+  cursor: pointer;
+  white-space: nowrap;
+}
+.site-menu-btn[aria-expanded="true"] { color: var(--link); border-color: var(--link); }
+.site-menu {
+  display: flex;
+  flex-direction: column;
+  padding: var(--space-3) var(--space-4);
+}
+.site-menu a {
+  font-family: var(--font-display);
+  font-size: 32px;
+  line-height: 1;
+  text-transform: uppercase;
+  color: var(--ink);
+  text-decoration: none;
+  padding: var(--space-3) 0;
+  border-bottom: var(--border-thin) dashed var(--line);
+}
+.site-menu a:last-child { border-bottom: 0; }
+.site-menu a[aria-current="page"] { color: var(--link); }
+.site-menu a[aria-current="page"]::before { content: "▶ "; color: var(--gold); }
+@media (min-width: 768px) {
+  .site-menu { padding: var(--space-3) var(--space-8); }
+}
+
 @media (max-width: 767px) {
   .fw-header {
     padding: var(--space-4);
-    gap: var(--space-4);
-  }
-  .fw-nav {
-    margin-left: 0;
-    width: 100%;
     gap: var(--space-4);
   }
   .fw-footer {

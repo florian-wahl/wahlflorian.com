@@ -18,7 +18,8 @@ disagree, the artifact wins; fix the code.
   (`bg-surface`, `text-muted`, `border-line`, …), plus `font-display/body/hud/code`
   and `shadow-px`. Both themes follow the variables, so components use **no
   `dark:` variants**.
-- Site-only additions (phone-width scaling, the post body) sit in
+- Site-only additions (the MENU panel under 1024px, chip centring, the teal
+  essay chip, the wider timeline column, phone-width scaling, the post body) sit in
   `styles/globals.css`, built from the same variables.
 - Fonts are hosted Google Fonts, linked in `pages/_document.tsx`.
 - `components/ds.tsx` holds the page rhythm: `Section` (1280px column, 40px

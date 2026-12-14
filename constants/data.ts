@@ -162,6 +162,7 @@ const userData: UserData = {
             startDate: "2026-09",
             endDate: null, // Current role
             // No companyLink: the company is in stealth.
+            desc: "Building the workforce management system for AI agents.",
         },
         {
             title: "Head of Product",

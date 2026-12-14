@@ -1,102 +1,211 @@
 import React, { useMemo } from "react";
 import userData from "../constants/data";
 import { event } from "../utils/analytics";
-import { Section, SectionHeader, IndexRow, Action } from "./primitives";
+import Link from "next/link";
+import { PodcastIcon, WritingIcon } from "./PixelIcons";
 
 interface ThoughtLeadershipItem {
     title: string;
-    type: "article" | "blog" | "talk";
+    type: "article" | "blog" | "paper" | "talk" | "podcast";
     link?: string;
-    slug?: string;
+    slug?: string; // hosted posts — internal link to /articles/[slug]
     venue?: string;
-    date: string;
-    displayDate?: string;
+    date: string; // ISO date string for sorting (YYYY-MM-DD or YYYY-MM)
+    displayDate?: string; // Human-readable date
+    description?: string;
 }
 
 interface ThoughtLeadershipProps {
-    limit?: number;
+    limit?: number; // Limit number of items to show (for homepage)
     hostedPosts?: { title: string; date: string; slug: string }[];
-    showViewAll?: boolean;
 }
 
-/** "2024-11" -> "2024.11". Tabular and fixed-width so the column aligns. */
-export const formatIndexDate = (dateStr: string): string => {
-    const [year, month] = dateStr.split("-");
-    return month ? `${year}.${month.padStart(2, "0")}` : year;
+// Format date for display (e.g., "2024-11" -> "Nov 2024")
+const formatDisplayDate = (dateStr: string): string => {
+    const monthNames = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+    const parts = dateStr.split("-");
+    if (parts.length >= 2) {
+        const year = parts[0];
+        const month = parseInt(parts[1], 10) - 1;
+        if (month >= 0 && month < 12) {
+            return `${monthNames[month]} ${year}`;
+        }
+    }
+    return dateStr;
 };
 
-const TYPE_LABEL: Record<ThoughtLeadershipItem["type"], string> = {
-    talk: "Talk",
-    article: "Article",
-    blog: "Essay",
-};
-
-const ThoughtLeadership: React.FC<ThoughtLeadershipProps> = ({
-    limit,
-    hostedPosts = [],
-    showViewAll = true,
-}) => {
-    const items: ThoughtLeadershipItem[] = useMemo(() => {
-        const all: ThoughtLeadershipItem[] = [
+const ThoughtLeadership: React.FC<ThoughtLeadershipProps> = ({ limit, hostedPosts = [] }) => {
+    // Combine all thought leadership content with dates
+    const thoughtLeadership: ThoughtLeadershipItem[] = useMemo(() => {
+        const items: ThoughtLeadershipItem[] = [
+            // Conference Talks
             ...userData.conferenceTalks.map((talk) => ({
                 title: talk.title,
                 type: "talk" as const,
                 venue: talk.venue,
                 date: talk.date,
-                displayDate: formatIndexDate(talk.date),
+                displayDate: formatDisplayDate(talk.date),
             })),
+            // External articles
             ...userData.articles.map((article) => ({
                 title: article.title,
                 type: "article" as const,
                 link: article.link,
                 date: article.date || "2000-01",
-                displayDate: article.date ? formatIndexDate(article.date) : undefined,
+                displayDate: article.date ? formatDisplayDate(article.date) : undefined,
             })),
+            // Hosted blog posts
             ...hostedPosts.map((post) => ({
                 title: post.title,
                 type: "blog" as const,
                 slug: post.slug,
                 date: post.date || "2000-01",
-                displayDate: post.date ? formatIndexDate(post.date) : undefined,
+                displayDate: post.date ? formatDisplayDate(post.date) : undefined,
             })),
         ];
-        return all.sort((a, b) => b.date.localeCompare(a.date));
-    }, [hostedPosts]);
 
-    const displayed = limit ? items.slice(0, limit) : items;
+        // Sort by date (newest first)
+        return items.sort((a, b) => b.date.localeCompare(a.date));
+    }, [hostedPosts]);
+    
+    // Apply limit if provided
+    const displayedItems = limit ? thoughtLeadership.slice(0, limit) : thoughtLeadership;
+
+    const getTypeIcon = (type: string) => {
+        switch (type) {
+            case "talk":
+                return <PodcastIcon className="w-8 h-8" size={32} />;
+            case "article":
+                return <WritingIcon className="w-8 h-8" size={32} />;
+            case "blog":
+                return <WritingIcon className="w-8 h-8" size={32} />;
+            case "paper":
+                return <WritingIcon className="w-8 h-8" size={32} />;
+            case "podcast":
+                return <PodcastIcon className="w-8 h-8" size={32} />;
+            default:
+                return null;
+        }
+    };
+
+    const getTypeLabel = (type: string) => {
+        switch (type) {
+            case "talk":
+                return "Talk";
+            case "article":
+                return "Article";
+            case "blog":
+                return "Essay";
+            case "paper":
+                return "Paper";
+            case "podcast":
+                return "Podcast";
+            default:
+                return "Writing";
+        }
+    };
 
     return (
-        <Section labelledBy="writing-heading">
-            <SectionHeader kicker="Writing & Speaking" id="writing-heading" />
+        <section className="bg-white dark:bg-[#0a0a0a] py-20 transition-colors duration-300">
+            <div className="max-w-6xl mx-auto px-4">
+                <div className="mb-16">
+                    <h2 className="text-3xl md:text-5xl lg:text-6xl font-bold text-black dark:text-white pixel-text">
+                        WRITING &amp; SPEAKING
+                    </h2>
+                </div>
 
-            <div>
-                {displayed.map((item, idx) => (
-                    <IndexRow
-                        key={`${item.title}-${idx}`}
-                        date={item.displayDate}
-                        title={item.title}
-                        meta={item.venue || TYPE_LABEL[item.type]}
-                        href={item.slug ? `/articles/${item.slug}` : item.link}
-                        external={Boolean(item.link)}
-                        onClick={() =>
-                            event("thought_leadership_click", { title: item.title, type: item.type })
-                        }
-                    />
-                ))}
-            </div>
 
-            {showViewAll && (
-                <div className="mt-8">
-                    <Action
+                {/* Grid of Items */}
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    {displayedItems.map((item, idx) => (
+                        <div
+                            key={idx}
+                            className="pixel-card p-6 hover:border-accent-500 dark:hover:border-accent-400 transition-all duration-200"
+                        >
+                            <div className="flex items-start justify-between mb-4">
+                                <div className="text-accent-600 dark:text-accent-400">{getTypeIcon(item.type)}</div>
+                                <div className="flex flex-col items-end gap-1">
+                                    <span className="text-xs font-mono text-gray-600 dark:text-gray-400 uppercase">
+                                        {getTypeLabel(item.type)}
+                                    </span>
+                                    {item.displayDate && (
+                                        <span className="text-xs font-mono text-accent-600 dark:text-accent-400">
+                                            {item.displayDate}
+                                        </span>
+                                    )}
+                                </div>
+                            </div>
+                            {item.slug ? (
+                                <Link
+                                    href={`/articles/${item.slug}`}
+                                    className="block group"
+                                    onClick={() =>
+                                        event("thought_leadership_click", {
+                                            title: item.title,
+                                            type: item.type,
+                                        })
+                                    }
+                                >
+                                    <h3 className="text-black dark:text-white font-bold text-lg mb-2 group-hover:text-accent-600 dark:group-hover:text-accent-400 transition-colors font-mono">
+                                        {item.title}
+                                    </h3>
+                                    <div className="mt-4 flex items-center text-accent-600 dark:text-accent-400 text-sm font-mono">
+                                        READ MORE →
+                                    </div>
+                                </Link>
+                            ) : item.link ? (
+                                <a
+                                    href={item.link}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="block group"
+                                    onClick={() =>
+                                        event("thought_leadership_click", {
+                                            title: item.title,
+                                            type: item.type,
+                                        })
+                                    }
+                                >
+                                    <h3 className="text-black dark:text-white font-bold text-lg mb-2 group-hover:text-accent-600 dark:group-hover:text-accent-400 transition-colors font-mono">
+                                        {item.title}
+                                    </h3>
+                                    {item.venue && (
+                                        <p className="text-gray-600 dark:text-gray-400 text-sm font-mono">
+                                            {item.venue}
+                                        </p>
+                                    )}
+                                    <div className="mt-4 flex items-center text-accent-600 dark:text-accent-400 text-sm font-mono">
+                                        READ MORE →
+                                    </div>
+                                </a>
+                            ) : (
+                                <div>
+                                    <h3 className="text-black dark:text-white font-bold text-lg mb-2 font-mono">
+                                        {item.title}
+                                    </h3>
+                                    {item.venue && (
+                                        <p className="text-gray-600 dark:text-gray-400 text-sm font-mono">
+                                            {item.venue}
+                                        </p>
+                                    )}
+                                </div>
+                            )}
+                        </div>
+                    ))}
+                </div>
+
+                {/* View All Articles Link */}
+                <div className="mt-12 text-center">
+                    <Link
                         href="/articles"
-                        variant="ghost"
+                        className="inline-block px-8 py-4 bg-accent-400 text-black font-bold font-mono hover:bg-accent-300 transition-colors pixel-border pixel-button"
                         onClick={() => event("cta_click", { label: "view_all_articles" })}
                     >
-                        All writing
-                    </Action>
+                        ALL WRITING →
+                    </Link>
                 </div>
-            )}
-        </Section>
+            </div>
+        </section>
     );
 };
 

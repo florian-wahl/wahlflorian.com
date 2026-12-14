@@ -61,7 +61,7 @@ function MyApp({ Component, pageProps }: AppProps) {
     }, [router.events, gaId]);
 
     return (
-        <ThemeProvider defaultTheme="system" attribute="class" enableSystem>
+        <ThemeProvider defaultTheme="dark" attribute="class" enableSystem>
             {gaId && <GoogleAnalytics gaId={gaId} />}
             <Component {...pageProps} />
         </ThemeProvider>

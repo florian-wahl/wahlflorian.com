@@ -43,7 +43,7 @@ const Hero: React.FC = () => {
 
     return (
         <section>
-            <div className="mx-auto flex max-w-page flex-col gap-10 px-4 pb-14 pt-16 md:px-10">
+            <div className="mx-auto max-w-page px-4 pb-14 pt-16 md:px-10">
                 <div className="flex flex-col gap-10 lg:flex-row lg:items-center lg:justify-between">
                     <div className="flex flex-col gap-7">
                         <span className="fw-label">{userData.designation}</span>
@@ -84,7 +84,8 @@ const Hero: React.FC = () => {
                             alt={`${userData.name}, ${userData.designation}`}
                             width={400}
                             height={400}
-                            fetchPriority="high"
+                            // React 18 only passes the lowercase attribute through to the DOM.
+                            {...{ fetchpriority: "high" }}
                             className="aspect-square h-auto w-full border-2 border-window-ink object-cover"
                         />
                         <p className="fw-window__text whitespace-nowrap">
@@ -93,8 +94,6 @@ const Hero: React.FC = () => {
                         </p>
                     </div>
                 </div>
-
-                <p className="fw-body-lg m-0 max-w-[68ch]">{userData.bio}</p>
             </div>
         </section>
     );

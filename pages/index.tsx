@@ -1,5 +1,6 @@
 import ContainerBlock from "../components/ContainerBlock";
 import Hero from "../components/Hero";
+import BioDialogue from "../components/BioDialogue";
 import UpcomingEngagements from "../components/UpcomingEngagements";
 import ThoughtLeadership from "../components/ThoughtLeadership";
 import Experience from "../components/Experience";
@@ -19,6 +20,7 @@ const Home: NextPage<HomeProps> = ({ postsMeta }) => {
             }}
         >
             <Hero />
+            <BioDialogue />
             <UpcomingEngagements />
             <ThoughtLeadership limit={9} hostedPosts={postsMeta} />
             <Experience variant="compact" />

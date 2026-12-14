@@ -157,11 +157,17 @@ const userData: UserData = {
     upcomingEngagements: [],
     experience: [
         {
-            title: "Head of Product",
+            title: "Co-Founder",
             company: "Early-stage AI startup",
-            startDate: "2026-06",
+            startDate: "2026-09",
             endDate: null, // Current role
             // No companyLink: the company is in stealth.
+        },
+        {
+            title: "Head of Product",
+            company: "Second Foundation",
+            startDate: "2026-06",
+            endDate: "2026-08",
             desc: "Building a new kind of agentic intelligence platform, powering fundamental research for institutional investors.",
         },
         {

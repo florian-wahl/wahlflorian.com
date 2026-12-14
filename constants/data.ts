@@ -178,7 +178,7 @@ const userData: UserData = {
             startDate: "2026-09",
             endDate: null, // Current role
             bullets: [
-                "Co-founded TolemyAI, building the **system of record for enterprise AI agents** across platforms",
+                "Building the **workforce management system for AI agents**",
                 "Defined **vision, product strategy, and module roadmap**; built prototypes, now in talks with early design partners",
             ],
         },

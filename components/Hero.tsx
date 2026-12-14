@@ -43,7 +43,7 @@ const Hero: React.FC = () => {
 
     return (
         <section>
-            <div className="mx-auto max-w-page px-4 pb-14 pt-16 md:px-10">
+            <div className="mx-auto max-w-page px-4 pb-10 pt-16 md:px-10">
                 <div className="flex flex-col gap-10 lg:flex-row lg:items-center lg:justify-between">
                     <div className="flex flex-col gap-7">
                         <span className="fw-label">{userData.designation}</span>

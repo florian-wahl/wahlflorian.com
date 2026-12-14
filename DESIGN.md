@@ -52,7 +52,7 @@ disagree, the artifact wins; fix the code.
    `components/SocialLinks.tsx`, inline SVG with `currentColor`, at 16/24/32px.
    No emoji, no outline icons.
 10. **Bit the bulldog** (`public/mascot/`) appears on the 404, as the favicon,
-    and in an avatar card in the home page's bio dialogue
+    and in an avatar card in the home page's bio text box
     (`components/BioDialogue.tsx`), where he blinks: the sleepy drawing flashes
     over the awake one. Never in the header, never beside the wordmark, never
     redrawn or recoloured, shown at whole multiples of 24×21.

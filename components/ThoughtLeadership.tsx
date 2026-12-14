@@ -17,6 +17,8 @@ interface ThoughtLeadershipProps {
     /** Cap the list (home page). Use a multiple of 3 so the grid has no gaps. */
     limit?: number;
     hostedPosts?: { title: string; date: string; slug: string }[];
+    /** `false` when the bio dialogue directly above already draws the dividing rule. */
+    rule?: boolean;
 }
 
 // Chip colours: gold = TALK, cyan = ARTICLE (Tag README); teal = ESSAY, a site addition in globals.css.
@@ -51,7 +53,7 @@ const Card: React.FC<{ item: Item }> = ({ item }) => {
     return <div className="fw-card h-full">{body}</div>;
 };
 
-const ThoughtLeadership: React.FC<ThoughtLeadershipProps> = ({ limit, hostedPosts = [] }) => {
+const ThoughtLeadership: React.FC<ThoughtLeadershipProps> = ({ limit, hostedPosts = [], rule = true }) => {
     const items = useMemo(() => {
         const all: Item[] = [
             ...userData.conferenceTalks.map((t) => ({ title: t.title, type: "talk" as const, venue: t.venue, date: t.date })),
@@ -64,7 +66,7 @@ const ThoughtLeadership: React.FC<ThoughtLeadershipProps> = ({ limit, hostedPost
     const shown = limit ? items.slice(0, limit) : items;
 
     return (
-        <Section band labelledBy="writing-heading">
+        <Section band rule={rule} labelledBy="writing-heading">
             <SectionHeader id="writing-heading" title="Writing & speaking" />
             <ul className="m-0 grid list-none grid-cols-1 gap-6 p-0 md:grid-cols-2 lg:grid-cols-3">
                 {shown.map((item) => (

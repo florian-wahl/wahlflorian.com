@@ -178,6 +178,20 @@ body {
   .fw-timeline-row { grid-template-columns: 280px minmax(0, 1fr); }
 }
 
+/* Bio dialogue straddling the hero's bottom rule: top half hero ground, the
+   3px rule at the midpoint, bottom half the next section's ground. */
+.bio-straddle {
+  --below: var(--band);
+  background: linear-gradient(
+    to bottom,
+    var(--bg) calc(50% - 1.5px),
+    var(--line) calc(50% - 1.5px),
+    var(--line) calc(50% + 1.5px),
+    var(--below) calc(50% + 1.5px)
+  );
+}
+.bio-straddle--bg { --below: var(--bg); }
+
 /* Bio dialogue (components/BioDialogue.tsx). Bit in an avatar card that blinks:
    the sleepy drawing sits over the awake one and flashes on for ~130ms every
    4.5s, as a hard step, not a fade. Site addition. */
